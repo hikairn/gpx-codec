@@ -70,8 +70,8 @@ than 4 points for each of its bytes.
 ## How it works
 
 Each value becomes a whole number, and each number is expected to move like the last ones did. Only
-the error is written, with about as many bits as the last errors needed. [FORMAT.md](FORMAT.md)
-describes each bit.
+the error is written, with about as many bits as the last errors needed. This is a variant of
+adaptive exponential-Golomb coding, and [FORMAT.md](FORMAT.md) describes each bit.
 
 ## Work on it
 

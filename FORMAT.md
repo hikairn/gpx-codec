@@ -28,6 +28,9 @@ ways from 0.
 
 ## How a number is written
 
+This is a variant of adaptive exponential-Golomb coding. The groups of numbers, called drawers here,
+have 1, 1, 2, 4 and 8 times the places of the first one, where the usual code has 1, 2, 4 and 8.
+
 A guess holds two numbers: the number that it expects, 0 at first, and its usual error.
 
 1. **Guess.** The expected number, plus a half, is rounded down.

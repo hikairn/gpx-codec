@@ -4,10 +4,7 @@
   "categories": { "correctness": "error" },
   "rules": {
     // Files that read each other start in an order that nobody chose.
-    "import/no-cycle": "error",
-    // Up to 100 decimals since 2018.
-    "oxc/number-arg-out-of-range": "off"
+    "import/no-cycle": "error"
   },
-  // AssemblyScript is not quite TypeScript.
-  "ignorePatterns": ["dist", "assembly"]
+  "ignorePatterns": ["dist"]
 }

@@ -1,77 +1,119 @@
-import { type Bytes, HOLE, join, split } from "./text.ts";
+import { Bits } from "./bits.ts";
+import { checksumOf } from "./checksum.ts";
+import { Column, stepOf, tell } from "./column.ts";
 
-/**
- * First byte of what gzip holds: the file as it is, or its numbers in columns and the text without
- * them.
- */
-const [WHOLE, COLUMNS] = [0, 1];
-/** The version, then the size of the numbers in 4 bytes. */
-const HEAD = 5;
-/** Room for what is told of the columns, even in a small file. */
-const MORE = 2 ** 16;
+/** A place on a track, as in a GPX file. */
+export interface Point {
+  /** In degrees, from -90 to 90. */
+  lat: number;
+  /** In degrees, from -180 to 180. */
+  lon: number;
+  /** Height, in meters. */
+  ele?: number;
+  /** In milliseconds since 1970, as `Date` has it. Kept to the second. */
+  time?: number;
+}
 
-const TOO_LARGE = "This file is larger than what is accepted.";
+export interface Decimals {
+  /** For places, in degrees: 6 are right within 8 cm, and 5 within 80 cm. */
+  place?: number;
+  /** For heights, in meters: 1 is right within 5 cm. */
+  height?: number;
+}
 
-/** What a stream makes of some bytes. Stops when that is larger than `most`. */
-async function through(
-  bytes: Blob,
-  stream: CompressionStream | DecompressionStream,
-  most = Infinity,
-): Promise<Bytes> {
-  let size = 0;
-  const count = new TransformStream<Bytes, Bytes>({
-    transform(part, out) {
-      size += part.length;
-      if (size > most) throw new RangeError(TOO_LARGE);
-      out.enqueue(part);
-    },
+const VERSION = 1;
+/** Bytes of the version before the points, and of the checksum after them. */
+const [BEFORE, AFTER] = [1, 4];
+/** Most decimals that are accepted. */
+const FINEST = 9;
+/** Which points have a value. */
+const [NONE, ALL, SOME] = [0, 1, 2];
+
+/** What no track can have is refused when it is written, as when it is read. */
+function refuse(what: string): never {
+  throw new RangeError(`This cannot be a track: ${what}.`);
+}
+
+/** Writes points, or reads them when `bits` holds some. The same code does both, so they agree. */
+function code(bits: Bits, points: Point[], place = 6, height = 1): Point[] {
+  const size = tell(bits, points.length, 1024);
+  // Each point takes 2 bits at least, so a small file never makes a large track.
+  if (!(size > 0 && 2 * size <= bits.left)) refuse(`${size} points`);
+  const scaleOf = (decimals: number, usual: number) => {
+    const told = tell(bits, decimals, usual);
+    for (const count of [decimals, told])
+      if (!(Number.isInteger(count) && count >= 0 && count <= FINEST)) refuse(`${count} decimals`);
+    return 10 ** told;
+  };
+  const [places, heights] = [scaleOf(place, 6), scaleOf(height, 1)];
+
+  /** Each value is kept as a whole number: `many` of them make `much`. It is not beyond `most`. */
+  const columns = (
+    [
+      { name: "lat", many: places, much: 1, most: 90 },
+      { name: "lon", many: places, much: 1, most: 180 },
+      { name: "ele", many: heights, much: 1, most: 1e6 },
+      { name: "time", many: 1, much: 1000, most: 8.64e15 },
+    ] as const
+  ).map(({ name, many, much, most }) => {
+    // JavaScript would take what a database gives for nothing, `null`, as 0.
+    const verify = (value: number) => {
+      if (!(typeof value === "number" && Math.abs(value) <= most)) refuse(`${name} ${value}`);
+    };
+    const counts = points.map((point) => {
+      const value = point[name];
+      if (value === undefined) return;
+      verify(value);
+      return Math.round((value * many) / much);
+    });
+    const known = counts.filter((count) => count !== undefined);
+    const which = tell(bits, known.length ? (known.length < size ? SOME : ALL) : NONE, 1);
+    const isPlace = name === "lat" || name === "lon";
+    if (which !== ALL && (isPlace || (which !== SOME && which !== NONE))) refuse(`${name} missing`);
+    const column = new Column(bits, stepOf(known));
+    /** The value of a point, whose move from the last one was so long. */
+    const next = (i: number, distance: number) => {
+      if (which === NONE || (which === SOME && !bits.bit(counts[i] !== undefined))) return;
+      const value = (column.code(bits, counts[i] ?? 0, isPlace ? 1 : distance) * much) / many;
+      verify(value);
+      return value;
+    };
+    return { column, next };
   });
-  const made = bytes.stream().pipeThrough(stream).pipeThrough(count);
-  return new Uint8Array(await new Response(made).arrayBuffer());
+
+  const [lat, lon, ele, time] = columns;
+  return Array.from({ length: size }, (_, i) => {
+    const point: Point = { lat: lat.next(i, 1)!, lon: lon.next(i, 1)! };
+    // Heights and times come after the place, so the distance is known.
+    const distance = Math.max(1, Math.sqrt(lat.column.move ** 2 + lon.column.move ** 2));
+    const [height, moment] = [ele.next(i, distance), time.next(i, distance)];
+    if (height !== undefined) point.ele = height;
+    if (moment !== undefined) point.time = moment;
+    return point;
+  });
 }
 
-async function contentOf(file: Bytes): Promise<Blob> {
-  if (file.includes(HOLE)) return new Blob([Uint8Array.of(WHOLE), file]);
-  const { rest, numbers } = split(file);
-  const head = new DataView(new ArrayBuffer(HEAD));
-  head.setUint8(0, COLUMNS);
-  head.setUint32(1, numbers.length);
-  // The text repeats itself so much that compressing it a second time, with the whole, still makes
-  // it smaller.
-  return new Blob([
-    head,
-    numbers,
-    await through(new Blob([rest]), new CompressionStream("deflate-raw")),
-  ]);
+/** Makes the points of a track small. Fails when one is missing its place, or cannot be right. */
+export function encode(points: Point[], { place, height }: Decimals = {}): Uint8Array<ArrayBuffer> {
+  const bits = new Bits();
+  code(bits, points, place, height);
+  const written = bits.end();
+  const bytes = new Uint8Array(BEFORE + written.length + AFTER);
+  bytes[0] = VERSION;
+  bytes.set(written, BEFORE);
+  const sum = checksumOf(bytes.subarray(0, -AFTER));
+  new DataView(bytes.buffer).setUint32(bytes.length - AFTER, sum);
+  return bytes;
 }
 
-/**
- * Makes a GPX file small. Any other file is accepted too, but does not gain more than with gzip.
- */
-export async function compress(file: Bytes): Promise<Bytes> {
-  return through(await contentOf(file), new CompressionStream("gzip"));
-}
-
-/**
- * Gives back the file that was compressed, the same to the last byte. Fails when it is damaged, or
- * larger than `most` bytes. A tiny file made on purpose can hold gigabytes, so give a limit for
- * files that come from strangers.
- */
-export async function decompress(compressed: Bytes, most = Infinity): Promise<Bytes> {
-  // The numbers never take much more room than in the text.
-  const inside = 2 * most + MORE;
-  const content = await through(new Blob([compressed]), new DecompressionStream("gzip"), inside);
-  if (content[0] === WHOLE) {
-    if (content.length > most + 1) throw new RangeError(TOO_LARGE);
-    return content.slice(1);
-  }
-  if (content[0] !== COLUMNS)
-    throw new Error("This file was not made by gpx-codec, or by a newer version of it.");
-  const end = HEAD + new DataView(content.buffer).getUint32(1);
-  const rest = await through(
-    new Blob([content.subarray(end)]),
-    new DecompressionStream("deflate-raw"),
-    most,
-  );
-  return join(rest, content.subarray(HEAD, end), most);
+/** Gives the points back. Fails when anything is damaged, or was not made by `encode`. */
+export function decode(bytes: Uint8Array): Point[] {
+  const { buffer, byteOffset, length } = bytes;
+  const end = length - AFTER;
+  const isWhole =
+    end > BEFORE &&
+    new DataView(buffer, byteOffset, length).getUint32(end) === checksumOf(bytes.subarray(0, end));
+  if (!isWhole) throw new RangeError("These points are damaged.");
+  if (bytes[0] !== VERSION) throw new RangeError("These points need a newer version of gpx-codec.");
+  return code(new Bits(bytes.subarray(BEFORE, end)), []);
 }

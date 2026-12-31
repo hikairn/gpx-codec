@@ -1,6 +1,4 @@
 node_modules/
 dist/
-build/
-src/code.ts
 *.tgz
 .claude/

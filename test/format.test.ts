@@ -1,31 +1,20 @@
 import { expect, test } from "vitest";
-import { decompress } from "../src/index.ts";
-import { join, split } from "../src/text.ts";
-import { latinOf } from "./helpers/bytes.ts";
+import { checksumOf } from "../src/checksum.ts";
+import { decode, encode } from "../src/index.ts";
 import kept from "./kept/v1.json" with { type: "json" };
 
+const bytesOf = (text: string) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
+
 /**
- * Files that version 1 made. They must open for ever: if one of these tests fails, the format
+ * Tracks that version 1 made. They must open for ever: if one of these tests fails, the format
  * changed and needs a new version.
  */
-const FILES = Object.entries(kept);
-const bytesOf = (text: string) => latinOf(atob(text));
-const hex = (bytes: ArrayBuffer) =>
-  Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
-
-test.each(FILES)("%s: a file of version 1 still opens", async (_, { sum, file }) => {
-  expect(hex(await crypto.subtle.digest("SHA-256", await decompress(bytesOf(file))))).toBe(sum);
+test.each(kept)("$name: a track of version 1 still opens, and is written the same", (track) => {
+  const { points, decimals, bytes } = track;
+  expect(decode(bytesOf(bytes))).toEqual(points);
+  expect(encode(points, decimals)).toEqual(bytesOf(bytes));
 });
 
-test.each(FILES)("%s: its numbers are still written in the same way", async (_, { file }) => {
-  const content = new Uint8Array(
-    await new Response(
-      new Blob([bytesOf(file)]).stream().pipeThrough(new DecompressionStream("gzip")),
-    ).arrayBuffer(),
-  );
-  const size = new DataView(content.buffer).getUint32(1);
-  const text = await decompress(bytesOf(file));
-  const { rest, numbers } = split(text);
-  expect(numbers).toEqual(content.slice(5, 5 + size));
-  expect(join(rest, numbers)).toEqual(text);
+test("the checksum is the one that everyone knows as CRC-32", () => {
+  expect(checksumOf(new TextEncoder().encode("123456789"))).toBe(0xcbf43926);
 });

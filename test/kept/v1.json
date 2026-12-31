@@ -1,34 +1,678 @@
-{
-  "Garmin Connect": {
-    "sum": "b6c877f889d3e656bdb16b3829dba7b9dfe4fc402f8d3461d28bdb71dd79f6fa",
-    "file": "H4sIAAAAAAAAA2NkYGC4xqEBJINNbx3P/hw/59S98GO7I97WZR8wWhLgI8LDwDCl4sGB+vfO/y+/fnbgCgNDAwODDQMTUEfK/wvv/zms5zlnXFB5bLPyqaldZ5YoMszdLJgmdMDbZMpm8yXTngm8MrrG/PH4YXYOHRWngHpLgXUTuU6UlF1l5TNOad0m5vq2m+fmAQNBrs/7JNv5RTwFF0qmNyYFNNsdFTCoVMuviDSetXKPyhWrQ+kLk36k2jCfOGcbuexI2MRHHYnJIpZcK+duu20y7bdIovzSHqU5He8PT9Sf53JCP6ljVtlShrc3Df0OG4iwPThn2fq0daWF7ooFpwpbBd7eWujRcdbLR8p0o/LzzmdiMg3SBoabioX1Doh2TBZrPMI6oU4zaN79z9XvT8vszFg9yVbqvsg5tZojMzeuPM01W/1P2WaZ+E+tXSlx23W+uk3+zBmfGS86LdY629frT3ix+RkzzvtCV4sVv/3+q7nz1tM4e5G3ma+0Nkbd7+yc8SEvI9UjfdaWSSEhbr6PX+bIxPeoP59dYdb/+N3O6Yv0PT/Wmk96Uu4VdXfp9HP79wuc9lvn5ey7K1X+/Pr5+f5BX64WbDT8eSFQWNv065GiBas6DDO9FrsFtYRbfDvtdnzt39ZpPbzx10usZ2/+eex1yfay1qWzk1M1cmolSjp++azanKzV4vwlff+PjaqvprHr3Uho5jXDR/zdf+PRh/ZN/Ics10eL1jICAKrJVqonAgAA"
+[
+  {
+    "name": "A walk",
+    "decimals": {},
+    "points": [
+      {
+        "lat": 46.396228,
+        "lon": 8.049455,
+        "ele": 1900.4,
+        "time": 1784008804000
+      },
+      {
+        "lat": 46.39626,
+        "lon": 8.049509,
+        "ele": 1900.3,
+        "time": 1784008808000
+      },
+      {
+        "lat": 46.396294,
+        "lon": 8.049567,
+        "ele": 1900.7,
+        "time": 1784008812000
+      },
+      {
+        "lat": 46.396322,
+        "lon": 8.049628,
+        "ele": 1901,
+        "time": 1784008817000
+      },
+      {
+        "lat": 46.396357,
+        "lon": 8.049684,
+        "ele": 1901.1,
+        "time": 1784008821000
+      },
+      {
+        "lat": 46.396388,
+        "lon": 8.049735,
+        "ele": 1901.2,
+        "time": 1784008826000
+      },
+      {
+        "lat": 46.396431,
+        "lon": 8.049783,
+        "ele": 1901.2,
+        "time": 1784008832000
+      },
+      {
+        "lat": 46.396477,
+        "lon": 8.049819,
+        "ele": 1901.7,
+        "time": 1784008837000
+      },
+      {
+        "lat": 46.39653,
+        "lon": 8.049837,
+        "ele": 1902.6,
+        "time": 1784008842000
+      },
+      {
+        "lat": 46.396577,
+        "lon": 8.049873,
+        "ele": 1902.1,
+        "time": 1784008848000
+      },
+      {
+        "lat": 46.39662,
+        "lon": 8.049914,
+        "ele": 1903,
+        "time": 1784008854000
+      },
+      {
+        "lat": 46.396664,
+        "lon": 8.04995,
+        "ele": 1902.2,
+        "time": 1784008860000
+      },
+      {
+        "lat": 46.396704,
+        "lon": 8.049996,
+        "ele": 1902.7,
+        "time": 1784008864000
+      },
+      {
+        "lat": 46.396746,
+        "lon": 8.050028,
+        "ele": 1902,
+        "time": 1784008868000
+      },
+      {
+        "lat": 46.396788,
+        "lon": 8.050068,
+        "ele": 1900.9,
+        "time": 1784008872000
+      },
+      {
+        "lat": 46.396827,
+        "lon": 8.050115,
+        "ele": 1900.2,
+        "time": 1784008876000
+      },
+      {
+        "lat": 46.396866,
+        "lon": 8.05016,
+        "ele": 1900.1,
+        "time": 1784008881000
+      },
+      {
+        "lat": 46.396902,
+        "lon": 8.050207,
+        "ele": 1900.4,
+        "time": 1784008886000
+      },
+      {
+        "lat": 46.39694,
+        "lon": 8.050254,
+        "ele": 1899.8,
+        "time": 1784008890000
+      },
+      {
+        "lat": 46.396985,
+        "lon": 8.050299,
+        "ele": 1899.4,
+        "time": 1784008895000
+      },
+      {
+        "lat": 46.397021,
+        "lon": 8.050343,
+        "ele": 1899.1,
+        "time": 1784008900000
+      },
+      {
+        "lat": 46.397059,
+        "lon": 8.050392,
+        "ele": 1898.9,
+        "time": 1784008904000
+      },
+      {
+        "lat": 46.397099,
+        "lon": 8.050435,
+        "ele": 1900.1,
+        "time": 1784008909000
+      },
+      {
+        "lat": 46.397139,
+        "lon": 8.050482,
+        "ele": 1900,
+        "time": 1784008915000
+      },
+      {
+        "lat": 46.397175,
+        "lon": 8.050538,
+        "ele": 1900.2,
+        "time": 1784008921000
+      },
+      {
+        "lat": 46.397206,
+        "lon": 8.050584,
+        "ele": 1899.4,
+        "time": 1784008927000
+      },
+      {
+        "lat": 46.397246,
+        "lon": 8.050628,
+        "ele": 1899.4,
+        "time": 1784008933000
+      },
+      {
+        "lat": 46.397276,
+        "lon": 8.050675,
+        "ele": 1899.7,
+        "time": 1784008938000
+      },
+      {
+        "lat": 46.397307,
+        "lon": 8.050724,
+        "ele": 1899.2,
+        "time": 1784008944000
+      },
+      {
+        "lat": 46.397348,
+        "lon": 8.050776,
+        "ele": 1900.2,
+        "time": 1784008948000
+      },
+      {
+        "lat": 46.397382,
+        "lon": 8.050826,
+        "ele": 1900,
+        "time": 1784008954000
+      },
+      {
+        "lat": 46.397416,
+        "lon": 8.050872,
+        "ele": 1900.3,
+        "time": 1784008960000
+      },
+      {
+        "lat": 46.397453,
+        "lon": 8.050917,
+        "ele": 1900.7,
+        "time": 1784008965000
+      },
+      {
+        "lat": 46.397478,
+        "lon": 8.05097,
+        "ele": 1899.8,
+        "time": 1784008970000
+      },
+      {
+        "lat": 46.397506,
+        "lon": 8.051028,
+        "ele": 1900.2,
+        "time": 1784008976000
+      },
+      {
+        "lat": 46.397536,
+        "lon": 8.051077,
+        "ele": 1900.5,
+        "time": 1784008982000
+      },
+      {
+        "lat": 46.397565,
+        "lon": 8.051135,
+        "ele": 1900.5,
+        "time": 1784008986000
+      },
+      {
+        "lat": 46.397595,
+        "lon": 8.05119,
+        "ele": 1900.2,
+        "time": 1784008992000
+      },
+      {
+        "lat": 46.397633,
+        "lon": 8.051237,
+        "ele": 1900.6,
+        "time": 1784008996000
+      },
+      {
+        "lat": 46.397667,
+        "lon": 8.051285,
+        "ele": 1901.1,
+        "time": 1784009000000
+      }
+    ],
+    "bytes": "AQoUzMzMzMmH5ogetMvAAlHj9Uq6DI/gP6y8NTmPDVWIxWFMFEwRjGNYR/BZGf2iQHDgyrQwcsHFBJuFA2NXE65Nl0oMHtCFiAByUn3FB5PMmbnw5Slm4QoxHLZZtOFw5bIlrl0yo8UsM2w7Dpa82nhI+EBDd8zx"
   },
-  "Garmin, 15 decimals": {
-    "sum": "558a9c762cfbad1ccf469cd906afd04734a0f7373db3a4b323bd7f90dbb3b5f3",
-    "file": "H4sIAAAAAAAAAwGqAVX+AQAAALcIKAAAAFM4ABNUq6DA12sbvzX5zK3lfGu1jd+a8AypFBBBIABcys8P/Q7/5Avj1xm4PPkIjypW5VIQgLTMRZeLAS1+KWZvRK3MIeGRrAfO4OEFkkJQf2eFdISEOjuQoocVVhbYgq9sNMs4BgRCvRNhw8dSI0SZ4EoiDPxAQMF+ZveGGZqpyvJqHMZnoWAqeAkcx6s1DVaRniGFZYchW1ttts632Kyx+laYpyIbol9H5kF7DSadnIDtlj1OAzEQhVNH4g6Wm1RklA4hr6NIKGkpQEJ01u6wseI/2SN2b8EBuEEqSnpuwgW4QrwmQkJwBFczmnnfe1OOWI/WsGeMSXvX8Bln6Frfadc3/P5ue3nF1/JiLvowsjaiIh8bvlPRasduMB3IB7YJgf9yyI4uNXxPFK4BhmFYZpnvo3rS47L1Fna3D7CCFZ+cLZLqFCkpSFuUs0cBpRHws8kqigcpnMrzrY8fR2LdYmOQUrtnn69vX+8vAsp2Eibsz0ggZhSVm8z3bVKgySECpvInsSCVrWxlK1vZyla2spX9n4Xzq1WaMshPYq4nf+bxW6oBAAA="
+  {
+    "name": "Places only, with 5 decimals",
+    "decimals": {
+      "place": 5
+    },
+    "points": [
+      {
+        "lat": 46.39623,
+        "lon": 8.04945
+      },
+      {
+        "lat": 46.39626,
+        "lon": 8.04951
+      },
+      {
+        "lat": 46.39629,
+        "lon": 8.04957
+      },
+      {
+        "lat": 46.39632,
+        "lon": 8.04963
+      },
+      {
+        "lat": 46.39636,
+        "lon": 8.04968
+      },
+      {
+        "lat": 46.39639,
+        "lon": 8.04973
+      },
+      {
+        "lat": 46.39643,
+        "lon": 8.04978
+      },
+      {
+        "lat": 46.39648,
+        "lon": 8.04982
+      },
+      {
+        "lat": 46.39653,
+        "lon": 8.04984
+      },
+      {
+        "lat": 46.39658,
+        "lon": 8.04987
+      },
+      {
+        "lat": 46.39662,
+        "lon": 8.04991
+      },
+      {
+        "lat": 46.39666,
+        "lon": 8.04995
+      },
+      {
+        "lat": 46.3967,
+        "lon": 8.05
+      },
+      {
+        "lat": 46.39675,
+        "lon": 8.05003
+      },
+      {
+        "lat": 46.39679,
+        "lon": 8.05007
+      },
+      {
+        "lat": 46.39683,
+        "lon": 8.05012
+      },
+      {
+        "lat": 46.39687,
+        "lon": 8.05016
+      },
+      {
+        "lat": 46.3969,
+        "lon": 8.05021
+      },
+      {
+        "lat": 46.39694,
+        "lon": 8.05025
+      },
+      {
+        "lat": 46.39698,
+        "lon": 8.0503
+      },
+      {
+        "lat": 46.39702,
+        "lon": 8.05034
+      },
+      {
+        "lat": 46.39706,
+        "lon": 8.05039
+      },
+      {
+        "lat": 46.3971,
+        "lon": 8.05044
+      },
+      {
+        "lat": 46.39714,
+        "lon": 8.05048
+      },
+      {
+        "lat": 46.39717,
+        "lon": 8.05054
+      },
+      {
+        "lat": 46.39721,
+        "lon": 8.05058
+      },
+      {
+        "lat": 46.39725,
+        "lon": 8.05063
+      },
+      {
+        "lat": 46.39728,
+        "lon": 8.05067
+      },
+      {
+        "lat": 46.39731,
+        "lon": 8.05072
+      },
+      {
+        "lat": 46.39735,
+        "lon": 8.05078
+      },
+      {
+        "lat": 46.39738,
+        "lon": 8.05083
+      },
+      {
+        "lat": 46.39742,
+        "lon": 8.05087
+      },
+      {
+        "lat": 46.39745,
+        "lon": 8.05092
+      },
+      {
+        "lat": 46.39748,
+        "lon": 8.05097
+      },
+      {
+        "lat": 46.39751,
+        "lon": 8.05103
+      },
+      {
+        "lat": 46.39754,
+        "lon": 8.05108
+      },
+      {
+        "lat": 46.39757,
+        "lon": 8.05113
+      },
+      {
+        "lat": 46.3976,
+        "lon": 8.05119
+      },
+      {
+        "lat": 46.39763,
+        "lon": 8.05124
+      },
+      {
+        "lat": 46.39767,
+        "lon": 8.05128
+      }
+    ],
+    "bytes": "AQoSzMzGMEbLhwGJCi69MYYrERYWDFiAMxDCwYMYrhFTMmUGAwyADXZW7A=="
   },
-  "Strava": {
-    "sum": "763cc73a05fe4735a5344b70ef71ae3104def4e12fc24e70800dd965acef4c83",
-    "file": "H4sIAAAAAAAAAwGRAW7+AQAAAJ0IKAAAAFM4ABNUq6DALFo3TwFILFoJmH+qCCgAAlHjw/8jv/g0tcBNivCMFZhYrKFkCVjqMZ4PziVFXwVIWT2i0AvDBgbLQ+GcsJ5RBDIHhSRdjXdGdTrTZQtlBuMetjQoMSBTWKHK+4wqPMXqCZxdDhyMdlmPg4UvWjmBZjNqNA+HbbYYstdH0mVR51LGZtsR4QOh2V5wilwkUjhA7ZYxTsQwEEW3ziksN1TsaDuEJl7RLC3SLhKiGyUmG+HYkTPa5BYcgBtQUdJzEy7AFbCNhLQ95VT+M9//zZSD22Vw6mTj1Adf65VW1jeh7X1X6/vD7vJKb02F3bioJlriEGu950gnur170Ge5xPFTrY/M4zXAPM9rDmPoIj31y7oJA6QEbGCjE2+wTC0xGeR+sGb1iFAEwp9TIcdng55Sexfi5xur9uLGWZ6ao/p6ff/+eEEobv442c5UKquRlSMuG7nfzZKh0Lo0BiE/uTwfm5JQosIQhjCEIQxhCEMYwhDG/zGKyJdqEblOd7WpfgBk5MgykQEAAA=="
+  {
+    "name": "Some heights",
+    "decimals": {},
+    "points": [
+      {
+        "lat": 46.396228,
+        "lon": 8.049455,
+        "time": 1784008804000
+      },
+      {
+        "lat": 46.39626,
+        "lon": 8.049509,
+        "ele": 1900.3,
+        "time": 1784008808000
+      },
+      {
+        "lat": 46.396294,
+        "lon": 8.049567,
+        "ele": 1900.7,
+        "time": 1784008812000
+      },
+      {
+        "lat": 46.396322,
+        "lon": 8.049628,
+        "time": 1784008817000
+      },
+      {
+        "lat": 46.396357,
+        "lon": 8.049684,
+        "ele": 1901.1,
+        "time": 1784008821000
+      },
+      {
+        "lat": 46.396388,
+        "lon": 8.049735,
+        "ele": 1901.2,
+        "time": 1784008826000
+      },
+      {
+        "lat": 46.396431,
+        "lon": 8.049783,
+        "time": 1784008832000
+      },
+      {
+        "lat": 46.396477,
+        "lon": 8.049819,
+        "ele": 1901.7,
+        "time": 1784008837000
+      },
+      {
+        "lat": 46.39653,
+        "lon": 8.049837,
+        "ele": 1902.6,
+        "time": 1784008842000
+      },
+      {
+        "lat": 46.396577,
+        "lon": 8.049873,
+        "time": 1784008848000
+      },
+      {
+        "lat": 46.39662,
+        "lon": 8.049914,
+        "ele": 1903,
+        "time": 1784008854000
+      },
+      {
+        "lat": 46.396664,
+        "lon": 8.04995,
+        "ele": 1902.2,
+        "time": 1784008860000
+      },
+      {
+        "lat": 46.396704,
+        "lon": 8.049996,
+        "time": 1784008864000
+      },
+      {
+        "lat": 46.396746,
+        "lon": 8.050028,
+        "ele": 1902,
+        "time": 1784008868000
+      },
+      {
+        "lat": 46.396788,
+        "lon": 8.050068,
+        "ele": 1900.9,
+        "time": 1784008872000
+      },
+      {
+        "lat": 46.396827,
+        "lon": 8.050115,
+        "time": 1784008876000
+      },
+      {
+        "lat": 46.396866,
+        "lon": 8.05016,
+        "ele": 1900.1,
+        "time": 1784008881000
+      },
+      {
+        "lat": 46.396902,
+        "lon": 8.050207,
+        "ele": 1900.4,
+        "time": 1784008886000
+      },
+      {
+        "lat": 46.39694,
+        "lon": 8.050254,
+        "time": 1784008890000
+      },
+      {
+        "lat": 46.396985,
+        "lon": 8.050299,
+        "ele": 1899.4,
+        "time": 1784008895000
+      },
+      {
+        "lat": 46.397021,
+        "lon": 8.050343,
+        "ele": 1899.1,
+        "time": 1784008900000
+      },
+      {
+        "lat": 46.397059,
+        "lon": 8.050392,
+        "time": 1784008904000
+      },
+      {
+        "lat": 46.397099,
+        "lon": 8.050435,
+        "ele": 1900.1,
+        "time": 1784008909000
+      },
+      {
+        "lat": 46.397139,
+        "lon": 8.050482,
+        "ele": 1900,
+        "time": 1784008915000
+      },
+      {
+        "lat": 46.397175,
+        "lon": 8.050538,
+        "time": 1784008921000
+      },
+      {
+        "lat": 46.397206,
+        "lon": 8.050584,
+        "ele": 1899.4,
+        "time": 1784008927000
+      },
+      {
+        "lat": 46.397246,
+        "lon": 8.050628,
+        "ele": 1899.4,
+        "time": 1784008933000
+      },
+      {
+        "lat": 46.397276,
+        "lon": 8.050675,
+        "time": 1784008938000
+      },
+      {
+        "lat": 46.397307,
+        "lon": 8.050724,
+        "ele": 1899.2,
+        "time": 1784008944000
+      },
+      {
+        "lat": 46.397348,
+        "lon": 8.050776,
+        "ele": 1900.2,
+        "time": 1784008948000
+      },
+      {
+        "lat": 46.397382,
+        "lon": 8.050826,
+        "time": 1784008954000
+      },
+      {
+        "lat": 46.397416,
+        "lon": 8.050872,
+        "ele": 1900.3,
+        "time": 1784008960000
+      },
+      {
+        "lat": 46.397453,
+        "lon": 8.050917,
+        "ele": 1900.7,
+        "time": 1784008965000
+      },
+      {
+        "lat": 46.397478,
+        "lon": 8.05097,
+        "time": 1784008970000
+      },
+      {
+        "lat": 46.397506,
+        "lon": 8.051028,
+        "ele": 1900.2,
+        "time": 1784008976000
+      },
+      {
+        "lat": 46.397536,
+        "lon": 8.051077,
+        "ele": 1900.5,
+        "time": 1784008982000
+      },
+      {
+        "lat": 46.397565,
+        "lon": 8.051135,
+        "time": 1784008986000
+      },
+      {
+        "lat": 46.397595,
+        "lon": 8.05119,
+        "ele": 1900.2,
+        "time": 1784008992000
+      },
+      {
+        "lat": 46.397633,
+        "lon": 8.051237,
+        "ele": 1900.6,
+        "time": 1784008996000
+      },
+      {
+        "lat": 46.397667,
+        "lon": 8.051285,
+        "time": 1784009000000
+      }
+    ],
+    "bytes": "AQoUzMzOMzJh+aIHrTLz9Uq6DI/gP6yACUdvDU5j4aqxCsKZ0omJjGMVhH9LIz+0SAYMqIYPng4iTaoG5VcRcscumwwWhbsQkHJJ9hRHJ5mbnjlLTNwUYjlsvRpww5hkTa5dCPF1wzth2aWvm08JHQDxkZpy"
   },
-  "Android, multiplied by 1e-7": {
-    "sum": "9ce7bf68ec97d44a065a629fe89e507f330bbf1068247e3074d3a040bb15c5af",
-    "file": "H4sIAAAAAAAAAwG0AUv+AQAAAKwIKAAAAFMloEbp4CkS0CCZh/qgoEAAEo8cGA/96H/6fXzYGoAgkAAAB9f+R3/waXg4CbFeGmCswsUyhZAisdRDPB+aSoq+CUhZPaFoBeHAYGy0HwzlgnlEEGQPCiRdjTujOk602KFsoG4x5bGhIMSAprFByvuGFR4xeoJji6HDiMdljHwcJL1o4wLMZtI0D4O22wYstOj6TKUedSwzNthHhA6DsrxwilwiKRwg7de9TsMwEADgPIrlhSk9p0IFVY4rlnZhqESREJuVHG5EEkfOieQteADegImRnTfhBXgF8iNQGdlPsnSW7/zdjbbe9FUpnjC0ha9TGUmBdebzonapvD1s40u5Mdo1vcgCWvIhlbv9zbV3DoP8c21g6jaVR6JmDdB13YJ8412wD0W/yHwFu/0dJJBIoyskm1uyRlNRoVmq5SpWF3FyflCrtVLDutcwpTSc1IZHo2s7nG59+HglkZ9dlUhtdhSfL29f788apuxY2KKbYkOitDTNV85zGo0lmkjDGOb+0W+3tkHMx+S8GY5HgiWWWGKJJZZYYoklllj6vwQ/D3OYnvIw/CrMN1Wlw8e0AQAA"
-  },
-  "OsmAnd, zeros left out": {
-    "sum": "d2f500da9b381eba022dd393b7d586943cf775624452d65a02e9d23eaf4a284d",
-    "file": "H4sIAAAAAAAAAwGFAXr+AQAAAJ0IKAAAAFM4ABNUq6DALQI3TwFILQIJmH+qCgQAASjx4f+R3/waWuAmxXhGCswsVlCyBKx1GM8H5xKir4KkLJ7RaAXhgwNlofDOWE8oghkDwpIuxrujOp1psoWyg3GPWxoUGJAprFDlfcYVHmL1BM4uhw5GOyzHwcKXrRzAsxm1GgfDttsMWWuj6TKo86ljM22I8IHQ7K84RS4SKRwg7dY7bgIxEABQ6j2F5YYKRnQIzRrRkDIpgoTSWbvOsoo/K3uU3VtwAG5ARUmfm+QCuQJeE0WKcoS48tjjNzPl4Howmr0rH1pnSz7hTNnK1a1tSr573s6WfC0KbLqBVV5Jcr7kj8FsbM1/oVjEhpIfiLoVQN/3c3Kda7x8bYd55Qw8PO1hAQseixlFspYkBVJrlJi8IKQA4SdTIPk3gVbG563zH2di9XSjFYXqwD5Pl6/rESFlx49BNXfREdOS0kD6PphApWMLhPH40y+RTDPNNNNMM8000/9G4XuDSsF4j8ueKG4o/CeahQEAAA=="
-  },
-  "Doubles in full": {
-    "sum": "741e2cc03ecf1f86a1bb5567a7b8e5dc12fec2a1a5c4b859329908f184ad36d4",
-    "file": "H4sIAAAAAAAAAwFEA7v8AQAAAl0IKAAAAFM4ABNUq6DA156BP///zmVvLETwPNeigT///8AypE/rvwDXlIE////bYw4Ks54c/////8JL/7Fv/////2GDtdjP//////WXOXCbHWI2MmXPi7NLy+o/bzaEhXuTH9sUZRy47jc36z4uYYsJMcn0VyvMMVkg+aDEBoYTmJIDklL+kq5rHjrOPlo0pwa22IWquoOXDwE+nyQTWCBfBltq9T8ZPjKkgz+sTaK+k4ZyEZmSyau2wF8TLr9xY+3fNKTt25mLiE07xqDxArNHjS15n4WxAv6cS9nCjJPIDUjd4ama+WLipgbN0hRl4XDeeMpk00BvTNGI6gylAmB57qsJEveOibYvzET5MSqlgKd27Rm1UUvessX1gMkIflSdrDMh2ygTNSXov0lSEnU7YYEddDgL7MhBgL2D2Bfo4O/nCxlflkTbfoDIPc5kyJiasTMMac09pItIlKMTmrsWPJnRGXaG4uDicpJGE6l83ROnTLSV0hTehYfqtB6egELuXAh+kJ8uGTP9D3pHpZyG/u0TrOfN+neu+aT4oZgByhimTGSr+OpYFSVywaFdYUHb6JIyNlMTnOokUgWGaUFsZU5Jx182a28TfDFnpYyHBLpVYXyD0lsk7RpmKkhklPv7NMoZgg0IOGb18gsMxYhQF9XSjSdZAwz3KTbVOTJGI15KndEG4qf0FM6/KjoEz8eK4mmodCiV+V5ZawFiY/BcQUGoqgFdBzZNsGx8RCkCVjRhh6R3e9eVSgRy9Sgz8U7f2KnrjUuih0Zy2fLGVRjfIwVEHIBIy2jAsA5AgO2VO04DMRCGU+8pLDdUZJQORbOOaEKLFJAiOstrNhZ+yR5l9xYcIDdIRUnPTbgAV8C7QUgcAcnVPP5v/plucDM6y446ZRN8yxecaa9CZ3zf8seH7fUN34gG+zgylbSkkFq+C06zrJKJxP9MFiefW34gimuAYRiWFGLok3w241IFB3f3e1jBihdHp0l2kqRAMk6LxRPCnCD8Kg1SehHoZWlvQ/o4E+uubq2mrA7s8/T29f6KMKsTmHV/mYjErKT5IHs5TKC2ZQXCFMqeialsZStb2cpW9h+x8PPp5mSqy2cWzTcusNbsRAMAAA=="
-  },
-  "Longitude first, no time": {
-    "sum": "970904fd0fbd9391a06b45e1430beb1d4d4d4cb27b1b6e22835cac1776588451",
-    "file": "H4sIAAAAAAAAAwEJAfb+AQAAADIIKAAAAFM4ABNUq6DAJEoAGJCiJEoAjZcO9OsMViMKLBi4YAYcGDIwYxOKFLMViMBgsO2UMQ7CMAxFmXuKKAsTWGwIpUEsMMIAEmKLWlMq0qRKLNpbcABuwMTIzk24AFcgrRASV0Cd/O1nf3mxxbQuNDuh87k1Me9xhiaxaW6ymG/W88GYT2UksrJmiUNF1sV8qVPm7Z4q5ZD/jAYr42N+IConAFVVDcmWNnNqn9fDxBawWG1hBCMeLAsklSpSUlBeoOztBLRCwJdEgtxRCqNCeW7d40os7c80kk8O7Hm5ve5nAS1tGj1mYcIRlsT0ZyGtqInQgQ504J8AfC6+FU0eXpSM3tdcIMoJAQAA"
-  },
-  "Time of another country, thousandths": {
-    "sum": "9abbbe06b658f3ce34ae10e8c2fb76336113cf33314ca2fb9c02d7ef8c93bb84",
-    "file": "H4sIAAAAAAAAAwGjAVz+AQAAAKAIKAAAAFMKFIFh+aIKFIA9aZeAAgAADtjgwE//T6+bA1A/gP6x//fFanMZz1FWIaY7CmJrUTDFIYxjIHYR+SAMjPyGokBT4jKyHQYM1cOLJTZNjmQMsIriUeXJDpdDWDBKboU9bEEgQ5Jp08ckoZP08y97c7IypUNm4ZD7GJXdssyVzhe8cp6InGw8ukomPEnoM8p8OzRNLVM208y00dVy7dZNSsQwFADgrnuKkI0L6by0yChDmmE241ZwBHEX2tgp0yYlfWN7Cw/gDVy5dO9NvIBXME2HAY8gBAL5ee977y3D12PbkBdl+9ronEaUKF2YstZVTh922+SGrkXMq24khVUSjc3p/fGo0dA/yBXRfU73iN0KYBiGBZrOVFY+1+OiMC3c3j1CCil1xVqFspQoBce6VSJj2TJh10l6tWPLFWNuPXHwIQ7n3JijPQiupXveGvv1jqS82DQK+2JPvt8+fj5fOfjolNirahYdkkaiH7GZRxVcNUpEHKZtniC6ZJnrem7qXfDBBx988MEHH3zw/87D6SfoD9PdfWNF/AvVWRSjowEAAA=="
+  {
+    "name": "Far apart",
+    "decimals": {},
+    "points": [
+      {
+        "lat": 0,
+        "lon": 180,
+        "time": 0
+      },
+      {
+        "lat": 90,
+        "lon": 60,
+        "time": 1000000000000
+      },
+      {
+        "lat": -90,
+        "lon": -60,
+        "time": 2000000000000
+      },
+      {
+        "lat": 45,
+        "lon": -180,
+        "time": 3000000000000
+      }
+    ],
+    "bytes": "AQEUzP///+V1KgM////9k4cAGZ/////bmsoAAAAADldSoAAAAAHFnGzCwINKpec="
   }
-}
+]

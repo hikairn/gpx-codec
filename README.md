@@ -1,6 +1,6 @@
 <h1 align="center">gpx-codec</h1>
 
-<p align="center"><strong>Makes any GPX file small, and gives back the same file to the last byte.</strong></p>
+<p align="center"><strong>Makes the points of a GPX track very small, to store them.</strong></p>
 
 <p align="center">
   <a href="https://github.com/hikairn/gpx-codec/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/hikairn/gpx-codec/check.yml?label=Check&logo=githubactions&logoColor=white" alt="Check status"></a>
@@ -10,19 +10,13 @@
 
 ---
 
-| Whole files, bytes for each point    | GPX | gzip | Brotli, slowest | gpx-codec |
-| ------------------------------------ | --- | ---- | --------------- | --------- |
-| 35 walks recorded each second        | 123 | 8.5  | 5.8             | **2.8**   |
-| 12 pages of OpenStreetMap traces     | 104 | 9.1  | 4.6             | **2.2**   |
-| 197 files of many makers, often tiny | 130 | 14.7 | 9.9             | **7.2**   |
+A walk of 4,000 points takes about 8.5 KB, with the place, the height and the time of each point.
+Places are right within 8 cm, heights within 5 cm, and times to the second. As a GPX file, the same
+walk takes 421 KB, and 53 KB with gzip. These are the sizes of a simulated walk of five and a half
+hours.
 
-The whole file comes back, with its places, times, heights, heart rate, names, spaces and line ends.
-The codec knows how Garmin, Strava, Suunto, Android and others print their numbers. It accepts any
-other file too, but makes it about as small as gzip does. Numbers with 15 decimals of noise, as some
-software writes, come back exactly but gain less.
-
-A damaged file is refused, because gzip keeps a checksum of what it holds. The package has no
-dependency. It needs Node 24 or later, or a browser that has `CompressionStream` with `deflate-raw`.
+It is made for a database or a phone, where room is scarce. It has no dependency, and takes a few
+milliseconds.
 
 ## Use it
 
@@ -40,38 +34,49 @@ npm install https://github.com/hikairn/gpx-codec/releases/download/v1.0.0/gpx-co
 ```
 
 ```ts
-import { compress, decompress } from "gpx-codec";
+import { decode, encode } from "gpx-codec";
 
-const small = await compress(new Uint8Array(await file.arrayBuffer()));
-const same = await decompress(small);
+const bytes = encode([
+  { lat: 46.3962, lon: 8.0494, ele: 1900.4, time: Date.UTC(2026, 6, 14, 6) },
+  { lat: 46.39625, lon: 8.04945, ele: 1901, time: Date.UTC(2026, 6, 14, 6, 0, 4) },
+]);
+const points = decode(bytes);
 ```
 
-A tiny file made on purpose can hold gigabytes. For files that come from strangers, give the largest
-size that you accept, as in `decompress(small, 50e6)`.
+The height and the time can be missing, for all the points or for some. To choose how fine it is,
+give the decimals to keep, which are 6 for places and 1 for heights:
+
+```ts
+encode(points, { place: 5, height: 0 }); // within 80 cm, and 50 cm of height
+```
+
+It takes points and leaves the rest of a GPX file aside, such as its name or the heart rate.
+
+## What it refuses
+
+`encode` and `decode` throw a `RangeError` when something cannot be right, such as a latitude of 95
+degrees, a missing longitude or a track without points.
+
+`decode` also refuses bytes that were damaged or cut, as they end with a checksum. A small file made
+on purpose cannot fill the memory, because a point takes 2 bits at least: a file never gives more
+than 4 points for each of its bytes.
 
 ## How it works
 
-The numbers leave the text and go into columns, one for each name. In a column, each number is
-expected at the mean of the last ones, and only the error is written, with about as many bits as the
-last errors needed. The text that is left repeats itself at each point, so gzip makes it almost
-disappear. [FORMAT.md](FORMAT.md) describes each byte.
-
-A number only leaves the text when the codec can print it again to the last digit, and stays there
-otherwise. The same WebAssembly code writes and reads the numbers, so a file made on one device
-opens the same on any other. The browser itself does the work of gzip.
+Each value becomes a whole number, and each number is expected to move like the last ones did. Only
+the error is written, with about as many bits as the last errors needed. [FORMAT.md](FORMAT.md)
+describes each bit.
 
 ## Work on it
 
 ```sh
 npm install
-npm run compile   # after a change in assembly/, which is in AssemblyScript
 npm test
-npm run try -- your/files/*.gpx   # sizes, and checks that they come back
 ```
 
-The tests make up files to break the codec, for 5 seconds on your computer and for 5 minutes before
-each release. On GitHub, they also run in the engines of Chrome, Firefox and Safari. Files kept from
-each version of the format check that it can still be read.
+The tests make up tracks to break the codec, for 5 seconds on your computer and for 5 minutes before
+each release. On GitHub, they also run in the engines of Chrome, Firefox and Safari. Tracks kept
+from each version of the format check that it can still be read.
 
 To publish, change the version in `package.json`, then push a tag such as `v1.0.1`.
 

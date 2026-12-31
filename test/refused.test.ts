@@ -19,29 +19,34 @@ test.each<[string, unknown[]]>([
   ["a height that a database does not have", [{ ...place, ele: null }]],
   ["a height that is not a number", [{ ...place, ele: NaN }]],
   ["a height that no one reaches", [{ ...place, ele: 1e7 }]],
+  ["an accuracy under 0", [{ ...place, accuracy: -1 }]],
+  ["a heart that beats too fast", [{ ...place, heart: 301 }]],
   ["a time out of any calendar", [{ ...place, time: 9e15 }]],
 ])("%s is not written", (_, track) => {
-  expect(() => encode(track as Point[])).toThrow(RangeError);
+  expect(() => encode([track as Point[]])).toThrow(RangeError);
 });
 
 test.each([
-  ["bytes", encode([place])],
+  ["bytes", encode([[place]])],
   ["numbers", Float64Array.of(46.4, 8.05)],
   ["nothing", null],
   ["letters", "46.4, 8.05"],
-  ["a point alone", place],
-  ["a list with a missing point", [place, null]],
-  ["a list with holes", Array.from({ length: 3 }).fill(place, 1)],
+  ["points without a part", [place]],
+  ["no part", []],
+  ["a part without points", [[place], []]],
+  ["a missing part", [[place], null]],
+  ["a missing point", [[place, null]]],
+  ["points with holes", [Array.from({ length: 3 }).fill(place, 1)]],
 ])("%s cannot be written", (_, points) => {
-  expect(() => encode(points as Point[])).toThrow(RangeError);
+  expect(() => encode(points as Point[][])).toThrow(RangeError);
 });
 
 test.each([0, -1, 0.0009, 1001, NaN, Infinity])("an error of %d m is refused", (error) => {
-  expect(() => encode([place], { place: error })).toThrow(RangeError);
-  expect(() => encode([place], { height: error })).toThrow(RangeError);
+  expect(() => encode([[place]], { place: error })).toThrow(RangeError);
+  expect(() => encode([[place]], { height: error })).toThrow(RangeError);
 });
 
-const bytes = encode(walk(60));
+const bytes = encode([walk(60)]);
 
 test("a track with one wrong bit is refused, whichever it is", () => {
   for (let i = 0; i < bytes.length * 8; i++) {
@@ -86,16 +91,16 @@ test("bytes made on purpose are refused, or give a few points that can be right"
       );
       content[0] = 1;
     }
-    let points: Point[];
+    let track: Point[][];
     try {
-      points = decode(forge(content));
+      track = decode(forge(content));
     } catch (error) {
       expect(error).toBeInstanceOf(RangeError);
       continue;
     }
     // Neither too many of them, nor any that `encode` would refuse.
-    expect(points.length).toBeLessThanOrEqual(4 * content.length);
-    expect(() => encode(points)).not.toThrow();
+    expect(track.flat().length).toBeLessThanOrEqual(4 * content.length);
+    expect(() => encode(track)).not.toThrow();
   }
 });
 
@@ -125,6 +130,7 @@ test("something after the points is refused, even with the right checksum", () =
 /** The start of a track made on purpose: how many points, then the errors in millimeters. */
 function start(size: number, far = 500, high = 250) {
   const bits = new Bits();
+  tell(bits, 1, 1);
   tell(bits, size, 1024);
   tell(bits, far, 500);
   tell(bits, high, 250);
@@ -133,7 +139,7 @@ function start(size: number, far = 500, high = 250) {
 
 test("more points than the bytes can hold are refused before any work", () => {
   expect(() => decode(forge(start(1e9)))).toThrow("1000000000 points");
-  expect(() => decode(forge(start(0)))).toThrow("0 points");
+  expect(() => decode(forge(start(0)))).toThrow("a list of 0");
 });
 
 test("errors that cannot be are refused when they are read", () => {
@@ -153,9 +159,9 @@ test("a number that never ends is refused at once", () => {
 test("a small file never makes a large track", () => {
   for (const fill of [0, 0x55, 0xaa, 0xff]) {
     const content = new Uint8Array(100_000).fill(fill);
-    content.set(encode([place]).slice(0, 4));
+    content.set(encode([[place]]).slice(0, 4));
     try {
-      expect(decode(forge(content)).length).toBeLessThanOrEqual(400_000);
+      expect(decode(forge(content)).flat().length).toBeLessThanOrEqual(400_000);
     } catch (error) {
       expect(error).toBeInstanceOf(RangeError);
     }

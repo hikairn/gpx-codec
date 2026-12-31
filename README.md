@@ -36,27 +36,32 @@ npm install https://github.com/hikairn/gpx-codec/releases/download/v1.0.0/gpx-co
 import { decode, encode } from "gpx-codec";
 
 const bytes = encode([
-  { lat: 46.3962, lon: 8.0494, ele: 1900.4, time: Date.UTC(2026, 6, 14, 6) },
-  { lat: 46.39625, lon: 8.04945, ele: 1901, time: Date.UTC(2026, 6, 14, 6, 0, 4) },
+  [
+    { lat: 46.3962, lon: 8.0494, ele: 1900.4, time: Date.UTC(2026, 6, 14, 6) },
+    { lat: 46.39625, lon: 8.04945, ele: 1901, time: Date.UTC(2026, 6, 14, 6, 0, 4) },
+  ],
 ]);
-const points = decode(bytes);
+const track = decode(bytes);
 ```
 
-The height and the time can be missing, for all the points or for some. To choose how fine it is,
-give the largest errors that you accept, in meters:
+A track is a list of parts, as in a GPX file: a pause or a lost signal ends one and starts the next.
+Each point has a place, and can have a height, a time, the accuracy of the GPS in meters and a heart
+rate. What some points do not have can be left out.
+
+To choose how fine it is, give the largest errors that you accept, in meters:
 
 ```ts
-encode(points, { place: 2, height: 1 });
+encode(track, { place: 2, height: 1 });
 ```
 
 They can go from a millimeter to a kilometer. The bytes hold them, so `decode` needs nothing else.
 
-It takes points and leaves the rest of a GPX file aside, such as its name or the heart rate.
+It leaves the rest of a GPX file aside, such as its name.
 
 ## What it refuses
 
 `encode` and `decode` throw a `RangeError` when something cannot be right, such as a latitude of 95
-degrees, a missing longitude or a track without points.
+degrees, a missing longitude or a part without points.
 
 `decode` also refuses bytes that were damaged or cut, as they end with a checksum. A small file made
 on purpose cannot make a huge track, because a point takes 2 bits at least: a file never gives more

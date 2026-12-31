@@ -14,14 +14,17 @@ All the calculations are those of doubles, in the order that is given here.
 
 The largest errors are whole numbers of millimeters. Each value is multiplied by the first number,
 then divided by the second one, and rounded to the closest whole number, up when two are as close.
-Reading does the opposite, and brings what is beyond the limit back to it.
+Reading does the opposite, and brings what is beyond the limit back to it. A single limit goes both
+ways from 0.
 
-| Value              | Times      | Divided by               | Limit        |
-| ------------------ | ---------- | ------------------------ | ------------ |
-| latitude, degrees  | 79,000,000 | the error of the places  | 90           |
-| longitude, degrees | 79,000,000 | the error of the places  | 180          |
-| height, meters     | 500        | the error of the heights | 1,000,000    |
-| time, milliseconds | 1          | 1000                     | 8.64 × 10^15 |
+| Value              | Times      | Divided by               | Limits         |
+| ------------------ | ---------- | ------------------------ | -------------- |
+| latitude, degrees  | 79,000,000 | the error of the places  | 90             |
+| longitude, degrees | 79,000,000 | the error of the places  | 180            |
+| height, meters     | 500        | the error of the heights | 1,000,000      |
+| time, milliseconds | 1          | 1000                     | 8.64 × 10^15   |
+| accuracy, meters   | 1          | 1                        | 0 to 1,000,000 |
+| heart rate         | 1          | 1                        | 0 to 300       |
 
 ## How a number is written
 
@@ -41,13 +44,15 @@ brackets.
 
 ## What is written
 
-1. The number of points (1024), the largest error of the places (500), then that of the heights
-   (250).
-2. For the latitude, the longitude, the height and the time, in this order: 0 when no point has it,
-   1 when all do and 2 when some do (1), then the step (1), which is 1 when no point has it. All the
-   numbers of the column are whole steps away from the first one.
-3. For each point, its latitude, longitude, height and time, without those that no point has. When
-   only some points have it, a one comes before it, and a zero stands for a missing one.
+1. The number of parts (1), then the number of points of each part (1024).
+2. The largest error of the places (500), then that of the heights (250).
+3. For each value, in the order of the table above: 0 when no point has it, 1 when all do and 2 when
+   some do (1), then the step (1), which is 1 when no point has it. All the numbers of the column
+   are whole steps away from the first one.
+4. For each point, its values in the same order, without those that no point has. When only some
+   points have a value, a one comes before it, and a zero stands for a missing one.
+
+The parts follow each other without a mark, and the columns go on from one to the next.
 
 The first number of a column is told once (2^26). The next ones are told by how many steps they
 moved from the one before. Each column has one guess for these moves, whose usual error is 1 at

@@ -10,9 +10,9 @@ const bytesOf = (text: string) => Uint8Array.from(atob(text), (letter) => letter
  * changed and needs a new version.
  */
 test.each(kept)("$name: a track of version 1 still opens, and is written the same", (track) => {
-  const { points, errors, bytes } = track;
-  expect(decode(bytesOf(bytes))).toEqual(points);
-  expect(encode(points, errors)).toEqual(bytesOf(bytes));
+  const { parts, errors, bytes } = track;
+  expect(decode(bytesOf(bytes))).toEqual(parts);
+  expect(encode(parts, errors)).toEqual(bytesOf(bytes));
 });
 
 test("the checksum is the one that everyone knows as CRC-32", () => {

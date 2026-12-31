@@ -19,7 +19,7 @@ test("no track can be made that does not come back", () => {
     const [place, height, jumps] = [errorOf(), errorOf(), pick([0, 0.01, 0.5, 1])];
     const [reach, gaps] = [10 ** -below(8), pick([0, 0, 0.1, 0.9])];
     let [lat, lon, ele, time] = [0, 0, 0, 0];
-    const track = Array.from({ length: 1 + below(200) }, () => {
+    const points = Array.from({ length: 1 + below(200) }, () => {
       const isJump = next() < jumps;
       const move = (last: number, most: number) =>
         isJump
@@ -29,10 +29,14 @@ test("no track can be made that does not come back", () => {
       const point: Point = { lat, lon };
       if (next() >= gaps) point.ele = ele;
       if (next() >= gaps) point.time = time;
+      if (next() >= gaps) point.accuracy = next() * 1e6 * reach;
+      if (next() >= gaps) point.heart = 60 + below(120);
       return point;
     });
-    const points = decode(encode(track, { place, height }));
-    if (!areClose(points, track, place, height)) expect.fail(`Track of seed ${seed}`);
+    const track: Point[][] = [];
+    while (points.length) track.push(points.splice(0, 1 + below(150)));
+    if (!areClose(decode(encode(track, { place, height })), track, place, height))
+      expect.fail(`Track of seed ${seed}`);
   }
   expect(tracks).toBeGreaterThan(100);
 });

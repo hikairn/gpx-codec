@@ -1,0 +1,35 @@
+{
+  "name": "gpx-codec",
+  "version": "1.0.0",
+  "description": "Makes any GPX file small, and gives back the same file to the last byte.",
+  "license": "MIT",
+  "repository": "github:hikairn/gpx-codec",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:browsers": "vitest run --config vitest.browsers.config.ts",
+    "try": "node tools/try.ts",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@vitest/browser-playwright": "^5.1.2",
+    "oxlint": "^1.100.0",
+    "playwright": "^1.66.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

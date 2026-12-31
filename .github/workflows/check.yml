@@ -1,0 +1,71 @@
+name: Check
+
+# Lint, types and tests, on what goes to main, on what is proposed, and before each release.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+  workflow_call:
+    inputs:
+      seconds:
+        description: How long each attack lasts.
+        type: number
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VITE_ATTACK_SECONDS: ${{ inputs.seconds || 20 }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test
+      # The package as others get it. A release takes this very one.
+      - run: |
+          npm pack
+          mv gpx-codec-*.tgz gpx-codec.tgz
+          mkdir "$RUNNER_TEMP/other"
+          cp test/package.mjs "$RUNNER_TEMP/other"
+          cd "$RUNNER_TEMP/other"
+          npm install "$GITHUB_WORKSPACE/gpx-codec.tgz"
+          node package.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: gpx-codec.tgz
+          if-no-files-found: error
+
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:browsers
+
+  # Files made up to break the codec, other ones at each run.
+  attack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npx vitest run test/attack.test.ts
+        env:
+          VITE_ATTACK_SEED: ${{ github.run_number }}${{ matrix.part }}

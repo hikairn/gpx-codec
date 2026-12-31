@@ -11,7 +11,10 @@ export interface About extends Way {
 
 const HALF = 2 ** 26;
 
-/** The numbers of one name. Their moves are either steady, or grow with the distance: whichever was right lately guesses the next one. */
+/**
+ * The numbers of one name. Their moves are either steady, or grow with the distance: whichever was
+ * right lately guesses the next one.
+ */
 export class Column {
   readonly about: About;
   /** Steps from the first number. */
@@ -23,7 +26,8 @@ export class Column {
   private readonly growing = new Guess();
 
   constructor(bits: Bits, about?: About) {
-    const code = (value: number | undefined, usual: number) => new Guess(usual).code(bits, value ?? 0);
+    const code = (value: number | undefined, usual: number) =>
+      new Guess(usual).code(bits, value ?? 0);
     const high = Math.floor((about?.first ?? 0) / HALF);
     this.about = {
       value: code(about?.value, 2),
@@ -44,7 +48,8 @@ export class Column {
       return first;
     }
     const move = (value - first) / step - this.last;
-    if (this.growing.error * distance < this.steady.error) this.steady.learn((this.move = this.growing.code(bits, move, distance)));
+    if (this.growing.error * distance < this.steady.error)
+      this.steady.learn((this.move = this.growing.code(bits, move, distance)));
     else this.growing.learn((this.move = this.steady.code(bits, move)), distance);
     return first + (this.last += this.move) * step;
   }

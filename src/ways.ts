@@ -1,4 +1,7 @@
-/** How the numbers of a column were printed. With it, a whole number is enough to find the very same text again. */
+/**
+ * How the numbers of a column were printed. With it, a whole number is enough to find the very same
+ * text again.
+ */
 export interface Way {
   /** What the whole number stands for: see `VALUES`. */
   value: number;
@@ -10,7 +13,8 @@ export interface Way {
   length: number;
 }
 
-const powers = (base: (exponent: number) => string | bigint) => Array.from({ length: 53 }, (_, exponent) => Number(base(exponent)));
+const powers = (base: (exponent: number) => string | bigint) =>
+  Array.from({ length: 53 }, (_, exponent) => Number(base(exponent)));
 const TEN = powers((exponent) => `1e${exponent}`);
 const TENTH = powers((exponent) => `1e-${exponent}`);
 const TWO = powers((exponent) => 1n << BigInt(exponent));
@@ -18,7 +22,10 @@ const TWO = powers((exponent) => 1n << BigInt(exponent));
 const HALF_TURN = 180 / 2 ** 31;
 
 /** What a whole number may stand for, and the way back. */
-const VALUES: [read: (count: number, digits: number) => number, count: (value: number, digits: number) => number][] = [
+const VALUES: [
+  read: (count: number, digits: number) => number,
+  count: (value: number, digits: number) => number,
+][] = [
   [(count, digits) => count / TEN[digits], (value, digits) => value * TEN[digits]],
   // Android multiplies by 1e-7, which is not the same to the last digit.
   [(count, digits) => count * TENTH[digits], (value, digits) => value * TEN[digits]],
@@ -53,12 +60,17 @@ export function print(count: number, { value, digits, print: way, length }: Way)
   const seconds = Math.floor(count / TEN[digits]);
   const date = new Date(seconds * 1000);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toISOString().slice(0, SECONDS) + (digits ? `.${String(count - seconds * TEN[digits]).padStart(digits, "0")}` : "");
+  return (
+    date.toISOString().slice(0, SECONDS) +
+    (digits ? `.${String(count - seconds * TEN[digits]).padStart(digits, "0")}` : "")
+  );
 }
 
 /** All the ways worth a try, from those that make the smallest numbers. */
 function* waysFor(texts: string[]): Generator<Way> {
-  const lengths = [...new Set(texts.map((text) => text.split(".")[1]?.length ?? 0))].sort((a, b) => a - b);
+  const lengths = [...new Set(texts.map((text) => text.split(".")[1]?.length ?? 0))].sort(
+    (a, b) => a - b,
+  );
   const longest = lengths.at(-1)!;
   if (texts[0].includes("T")) {
     for (const digits of lengths) yield { value: DATE, digits, print: SHORTEST, length: 0 };
@@ -66,14 +78,26 @@ function* waysFor(texts: string[]): Generator<Way> {
   }
   // More decimals than this do not fit in a number.
   const most = 13;
-  for (const digits of lengths) if (digits <= most) yield { value: DECIMAL, digits, print: FIXED, length: digits };
+  for (const digits of lengths)
+    if (digits <= most) yield { value: DECIMAL, digits, print: FIXED, length: digits };
   if (longest <= most) yield { value: DECIMAL, digits: longest, print: TRIMMED, length: longest };
   if (longest <= 6) return;
 
-  const whole = Math.ceil(Math.log2(Math.max(1, ...texts.map((text) => Math.abs(Number(text)))) + 1));
-  const values = Array.from({ length: 9 }, (_, digits) => [[PRODUCT, digits], [SINGLE, digits]]).flat();
+  const whole = Math.ceil(
+    Math.log2(Math.max(1, ...texts.map((text) => Math.abs(Number(text)))) + 1),
+  );
+  const values = Array.from({ length: 9 }, (_, digits) => [
+    [PRODUCT, digits],
+    [SINGLE, digits],
+  ]).flat();
   for (const [value, digits] of [...values, [TURN, 0], [DOUBLE, Math.max(0, 53 - whole)]])
-    for (const [way, length] of [[SHORTEST, 0], [TRIMMED, Math.min(longest, 100)], [PRECISE, 15], [PRECISE, 17]]) yield { value, digits, print: way, length };
+    for (const [way, length] of [
+      [SHORTEST, 0],
+      [TRIMMED, Math.min(longest, 100)],
+      [PRECISE, 15],
+      [PRECISE, 17],
+    ])
+      yield { value, digits, print: way, length };
 }
 
 /** The way that finds most of these texts again. */

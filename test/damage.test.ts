@@ -16,10 +16,15 @@ test("a file with one wrong bit is refused, whichever it is", async () => {
 });
 
 test("a file that was cut is refused", async () => {
-  for (const size of [0, 5, HEAD, compressed.length >> 1, compressed.length - 1]) await expect(decompress(compressed.slice(0, size)), `${size} bytes`).rejects.toThrow();
+  for (const size of [0, 5, HEAD, compressed.length >> 1, compressed.length - 1])
+    await expect(decompress(compressed.slice(0, size)), `${size} bytes`).rejects.toThrow();
 });
 
 test("a file of a newer version is refused", async () => {
-  const newer = new Response(new Blob([Uint8Array.of(2, 0, 0)]).stream().pipeThrough(new CompressionStream("gzip")));
-  await expect(decompress(new Uint8Array(await newer.arrayBuffer()))).rejects.toThrow("newer version");
+  const newer = new Response(
+    new Blob([Uint8Array.of(2, 0, 0)]).stream().pipeThrough(new CompressionStream("gzip")),
+  );
+  await expect(decompress(new Uint8Array(await newer.arrayBuffer()))).rejects.toThrow(
+    "newer version",
+  );
 });

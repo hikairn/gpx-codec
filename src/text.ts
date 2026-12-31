@@ -5,14 +5,26 @@ import { countOf, print, wayOf, type Way } from "./ways.ts";
 
 /** Stands for a number that left the text. */
 export const HOLE = "\0";
-/** An attribute or an element that holds just a number or a time. A name starts after a space or a <, so a hole always has the name that its number had. */
-const NUMBER = /(?<=[<\s])([\w:.-]+)(="|>)(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?|-?\d+(?:\.\d+)?)(?=["<Z+-])/g;
+/**
+ * An attribute or an element that holds just a number or a time. A name starts after a space or a
+ * <, so a hole always has the name that its number had.
+ */
+const NUMBER =
+  /(?<=[<\s])([\w:.-]+)(="|>)(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?|-?\d+(?:\.\d+)?)(?=["<Z+-])/g;
 const HOLES = /(?<=[<\s])([\w:.-]+)(?:="|>)\0/g;
 
 const greatestDivisor = (a: number, b: number): number => (b ? greatestDivisor(b, a % b) : a);
 
-/** Codes the numbers in the order of the text. Times and heights come after the place, so the distance is known. */
-function* follow(bits: Bits, rest: string, abouts?: Map<string, About>, counts?: number[]): Generator<[count: number, way: Way]> {
+/**
+ * Codes the numbers in the order of the text. Times and heights come after the place, so the
+ * distance is known.
+ */
+function* follow(
+  bits: Bits,
+  rest: string,
+  abouts?: Map<string, About>,
+  counts?: number[],
+): Generator<[count: number, way: Way]> {
   const columns = new Map<string, Column>();
   let i = 0;
   for (const [, name] of rest.matchAll(HOLES)) {
@@ -24,7 +36,10 @@ function* follow(bits: Bits, rest: string, abouts?: Map<string, About>, counts?:
   }
 }
 
-/** Takes the numbers out of a text that has no hole yet. Those that could not be printed again to the last digit stay in it. */
+/**
+ * Takes the numbers out of a text that has no hole yet. Those that could not be printed again to
+ * the last digit stay in it.
+ */
 export function split(text: string): { rest: string; numbers: Uint8Array<ArrayBuffer> } {
   const texts = new Map<string, string[]>();
   for (const [, name, , number] of text.matchAll(NUMBER)) {
@@ -40,7 +55,12 @@ export function split(text: string): { rest: string; numbers: Uint8Array<ArrayBu
     const way = ways.get(name)!;
     const count = countOf(number, way);
     const about = abouts.get(name);
-    if (!Number.isSafeInteger(count) || Math.abs(count - (about?.first ?? count)) > FARTHEST || print(count, way) !== number) return all;
+    if (
+      !Number.isSafeInteger(count) ||
+      Math.abs(count - (about?.first ?? count)) > FARTHEST ||
+      print(count, way) !== number
+    )
+      return all;
     if (about) about.step = greatestDivisor(about.step, Math.abs(count - about.first));
     else abouts.set(name, { ...way, first: count, step: 0 });
     counts.push(count);

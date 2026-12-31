@@ -12,7 +12,16 @@ function readBack(rows: [value: number, scale: number][]) {
 
 test("the largest numbers and scales come back", () => {
   const extremes = [0, 1, -1, 2, FARTHEST, -FARTHEST, FARTHEST - 1, 1 - FARTHEST];
-  const rows = extremes.flatMap((value) => extremes.flatMap((next) => [1, 3, FARTHEST].map((scale): [number, number][] => [[value, 1], [value, 1], [value, 1], [next, scale]])));
+  const rows = extremes.flatMap((value) =>
+    extremes.flatMap((next) =>
+      [1, 3, FARTHEST].map((scale): [number, number][] => [
+        [value, 1],
+        [value, 1],
+        [value, 1],
+        [next, scale],
+      ]),
+    ),
+  );
   for (const row of rows) expect(readBack(row)).toEqual(row.map(([value]) => value));
 });
 

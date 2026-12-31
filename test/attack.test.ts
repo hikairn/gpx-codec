@@ -1,8 +1,12 @@
 import { expect, test } from "vitest";
 import { HOLE, join, split } from "../src/text.ts";
+import { point } from "./helpers/makers.ts";
 import { randomOf } from "./helpers/random.ts";
 
-/** How long to try, in seconds, and which files to start with. Checks before a release try for longer: see `publish.yml`. */
+/**
+ * How long to try, in seconds, and which files to start with. Checks before a release try for
+ * longer: see `publish.yml`.
+ */
 const SECONDS = Number(import.meta.env.VITE_ATTACK_SECONDS ?? 5);
 const SEED = Number(import.meta.env.VITE_ATTACK_SEED ?? 1);
 
@@ -15,7 +19,10 @@ const NUMBERS: ((random: Random) => string)[] = [
   ({ next, below }) => ((next() - 0.5) * 10 ** below(16)).toFixed(below(18)),
   ({ next }) => String((next() - 0.5) * 360),
   ({ next }) => String(Math.fround(next() * 9000)),
-  ({ next }) => Math.fround(next() * 9000).toFixed(30).replace(/0+$/, ""),
+  ({ next }) =>
+    Math.fround(next() * 9000)
+      .toFixed(30)
+      .replace(/0+$/, ""),
   ({ below }) => String((below(2 ** 31) * 180) / 2 ** 31),
   ({ below }) => String(below(2 ** 31) * 1e-7),
   ({ below }) => {
@@ -37,27 +44,78 @@ const DATES: ((random: Random) => string)[] = [
   () => "0000-01-01T00:00:00Z",
   () => "9999-12-31T23:59:60Z",
 ];
-const NAMES = ["lat", "lon", "ele", "time", "hr", "-y", "a.b", "a:b", "x-1", "1", "constructor", "__proto__", "\u00e9", "lat lon"];
-const BETWEEN = ["", " ", "\n", "\r\n", "<", ">", '"', "/", "-", "Z", "5", "x>", '="', "$&", "$1", "\\0", "&#0;"];
+const NAMES = [
+  "lat",
+  "lon",
+  "ele",
+  "time",
+  "hr",
+  "-y",
+  "a.b",
+  "a:b",
+  "x-1",
+  "1",
+  "constructor",
+  "__proto__",
+  "\u00e9",
+  "lat lon",
+];
+const BETWEEN = [
+  "",
+  " ",
+  "\n",
+  "\r\n",
+  "<",
+  ">",
+  '"',
+  "/",
+  "-",
+  "Z",
+  "5",
+  "x>",
+  '="',
+  "$&",
+  "$1",
+  "\\0",
+  "&#0;",
+];
 
 /** Anything that looks a little like a GPX file. */
 function mess(random: Random) {
   const { below, pick } = random;
   return Array.from({ length: 1 + below(80) }, () => {
     const [name, value] = [pick(NAMES), pick(below(4) ? NUMBERS : DATES)(random)];
-    return pick([`<${name}>${value}</${name}>`, `<p ${name}="${value}"/>`, ` ${name}="${value}" ${name}="${value}"`, `${name}>${value}<`, `${name}="${value}"`, `<${name}>${value}${pick(BETWEEN)}`]) + pick(BETWEEN);
+    return (
+      pick([
+        `<${name}>${value}</${name}>`,
+        `<p ${name}="${value}"/>`,
+        ` ${name}="${value}" ${name}="${value}"`,
+        `${name}>${value}<`,
+        `${name}="${value}"`,
+        `<${name}>${value}${pick(BETWEEN)}`,
+      ]) + pick(BETWEEN)
+    );
   }).join("");
 }
 
 /** A track with one way to print its numbers, that may jump very far. */
 function track(random: Random) {
   const { next, below, pick } = random;
-  const [height, date, decimals, jumps, between] = [pick(NUMBERS), pick(DATES), below(16), next() < 0.3, pick(BETWEEN)];
+  const [height, date, decimals, jumps, between] = [
+    pick(NUMBERS),
+    pick(DATES),
+    below(16),
+    next() < 0.3,
+    pick(BETWEEN),
+  ];
   let [lat, lon] = [(next() - 0.5) * 180, (next() - 0.5) * 360];
   return Array.from({ length: 20 + below(200) }, () => {
-    lat = jumps && next() < 0.02 ? (next() - 0.5) * 10 ** below(15) : lat + (next() - 0.5) / 10 ** below(5);
+    lat =
+      jumps && next() < 0.02
+        ? (next() - 0.5) * 10 ** below(15)
+        : lat + (next() - 0.5) / 10 ** below(5);
     lon += (next() - 0.5) / 10 ** below(5);
-    return `<trkpt lat="${lat.toFixed(decimals)}" lon="${lon.toFixed(decimals)}"><ele>${height(random)}</ele><time>${date(random)}</time></trkpt>`;
+    return point(lat.toFixed(decimals), lon.toFixed(decimals), height(random), date(random));
   }).join(between);
 }
 
@@ -69,7 +127,8 @@ test("no file can be made that does not come back", () => {
     let text = random.next() < 0.4 ? track(random) : mess(random);
     if (random.next() < 0.3) {
       const letters = [...text];
-      for (let i = 0; i <= random.below(10); i++) letters[random.below(letters.length)] = random.pick(BETWEEN);
+      for (let i = 0; i <= random.below(10); i++)
+        letters[random.below(letters.length)] = random.pick(BETWEEN);
       text = letters.join("");
     }
     const { rest, numbers } = split(text);

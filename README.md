@@ -10,19 +10,24 @@
 
 ---
 
-| Whole files, bytes for each point | GPX | gzip | Brotli, slowest | gpx-codec |
-|---|---|---|---|---|
-| 35 walks recorded each second | 123 | 8.5 | 5.8 | **2.8** |
-| 12 pages of OpenStreetMap traces | 104 | 9.1 | 4.6 | **2.2** |
-| 197 files of many makers, often tiny | 130 | 14.7 | 9.9 | **7.2** |
+| Whole files, bytes for each point    | GPX | gzip | Brotli, slowest | gpx-codec |
+| ------------------------------------ | --- | ---- | --------------- | --------- |
+| 35 walks recorded each second        | 123 | 8.5  | 5.8             | **2.8**   |
+| 12 pages of OpenStreetMap traces     | 104 | 9.1  | 4.6             | **2.2**   |
+| 197 files of many makers, often tiny | 130 | 14.7 | 9.9             | **7.2**   |
 
-The whole file comes back, with its places, times, heights, heart rate, names, spaces and line ends. The codec knows how Garmin, Strava, Suunto, Android and others print their numbers. It accepts any other file too, but makes it about as small as gzip does. Numbers with 15 decimals of noise, as some software writes, come back exactly but gain less.
+The whole file comes back, with its places, times, heights, heart rate, names, spaces and line ends.
+The codec knows how Garmin, Strava, Suunto, Android and others print their numbers. It accepts any
+other file too, but makes it about as small as gzip does. Numbers with 15 decimals of noise, as some
+software writes, come back exactly but gain less.
 
-A damaged file is refused, because gzip keeps a checksum of what it holds. The package has no dependency. It needs Node 24 or later, or a browser that has `CompressionStream` with `deflate-raw`.
+A damaged file is refused, because gzip keeps a checksum of what it holds. The package has no
+dependency. It needs Node 24 or later, or a browser that has `CompressionStream` with `deflate-raw`.
 
 ## Use it
 
-npm only installs packages from the address of a release when the project allows it, so add this line to its `.npmrc`:
+npm only installs packages from the address of a release when the project allows it, so add this
+line to its `.npmrc`:
 
 ```ini
 allow-remote=root
@@ -43,7 +48,10 @@ const same = await decompress(small);
 
 ## How it works
 
-The numbers leave the text and go into columns, one for each name. In a column, each number is expected at the mean of the last ones, and only the error is written, with about as many bits as the last errors needed. The text that is left repeats itself at each point, so gzip makes it almost disappear. [FORMAT.md](FORMAT.md) describes each byte.
+The numbers leave the text and go into columns, one for each name. In a column, each number is
+expected at the mean of the last ones, and only the error is written, with about as many bits as the
+last errors needed. The text that is left repeats itself at each point, so gzip makes it almost
+disappear. [FORMAT.md](FORMAT.md) describes each byte.
 
 ## Work on it
 
@@ -53,7 +61,9 @@ npm test
 npm run try -- your/files/*.gpx   # sizes, and checks that they come back
 ```
 
-The tests make up files to break the codec, for 5 seconds on your computer and for 5 minutes before each release. On GitHub, they also run in the engines of Chrome, Firefox and Safari. Files kept from each version of the format check that it can still be read.
+The tests make up files to break the codec, for 5 seconds on your computer and for 5 minutes before
+each release. On GitHub, they also run in the engines of Chrome, Firefox and Safari. Files kept from
+each version of the format check that it can still be read.
 
 To publish, change the version in `package.json`, then push a tag such as `v1.0.1`.
 

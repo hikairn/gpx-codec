@@ -46,6 +46,9 @@ const small = await compress(new Uint8Array(await file.arrayBuffer()));
 const same = await decompress(small);
 ```
 
+A tiny file made on purpose can hold gigabytes. For files that come from strangers, give the largest
+size that you accept, as in `decompress(small, 50e6)`.
+
 ## How it works
 
 The numbers leave the text and go into columns, one for each name. In a column, each number is

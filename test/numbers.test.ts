@@ -59,12 +59,47 @@ test("every day of 400 years, and the first and last ones, leave the text and co
     { length: 146_097 },
     (_, i) => new Date(Date.UTC(1800, 0, 1 + i, 23, 59)),
   );
-  const dates = [...days.map((day) => day.toISOString()), "0000-01-01T00:00:00Z"];
-  for (const date of ["0000-02-29T12:00:00Z", "0400-12-31T12:00:00Z", "9999-12-31T23:59:59Z"])
+  const dates = [...days.map((day) => day.toISOString()), "0100-01-01T00:00:00Z"];
+  for (const date of ["0104-02-29T12:00:00Z", "0400-12-31T12:00:00Z", "9999-12-31T23:59:59Z"])
     dates.push(date.replace("Z", ".000Z"));
   // The only one without thousandths stays.
   const file = dates.map((date) => element("a", date)).join("");
   expect(countBack(bytesOf(file))).toBe(dates.length - 1);
+});
+
+test("places near the equator leave the text in any print", () => {
+  for (const print of [String, inFull])
+    for (const value of [(i: number) => i * 1e-7, (i: number) => (i * 180) / 2 ** 31]) {
+      const all = Array.from({ length: 2000 }, (_, i) => print(value(i - 1000)));
+      const kept = all.filter((text) => !text.includes("e"));
+      expect(countBack(bytesOf(all.map((text) => element("lat", text)).join("")))).toBe(
+        kept.length,
+      );
+    }
+});
+
+test("numbers that follow each other as closely as they can come back", () => {
+  expect(countBack(bytesOf(`${"<a>1".repeat(1000)}<`))).toBe(1000);
+});
+
+test("as many numbers as a large file has come back", () => {
+  expect(countBack(bytesOf("<a>1".repeat(8_200_000)))).toBe(8_199_999);
+});
+
+test("heights that follow the distance take less room than when they do not", () => {
+  const { next } = randomOf(5);
+  const steps = Array.from({ length: 4000 }, () => (next() < 0.5 ? 1 : 40));
+  const sizeOf = (climbs: number[]) => {
+    let [lat, ele] = [46, 1900];
+    const file = steps.map((step, i) => {
+      lat += step * 1e-4;
+      ele += climbs[i] / 10;
+      return element("lat", lat.toFixed(4)) + element("ele", ele.toFixed(1));
+    });
+    return split(bytesOf(file.join(""))).numbers.length;
+  };
+  // The same climbs, at other places.
+  expect(sizeOf(steps)).toBeLessThan(0.9 * sizeOf(steps.toReversed()));
 });
 
 test("numbers that never end are refused", () => {

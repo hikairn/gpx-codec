@@ -35,7 +35,7 @@ export class Guess {
       from += size;
       size = from;
       // No number is that far: these are damaged.
-      if (size > 8 * FARTHEST) unreachable();
+      if (size > 16 * FARTHEST) unreachable();
     }
     // Then the place in the drawer, by halves.
     let place: i64 = 0;

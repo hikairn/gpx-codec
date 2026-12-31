@@ -28,3 +28,25 @@ test("a file of a newer version is refused", async () => {
     "newer version",
   );
 });
+
+test("a file larger than what is accepted is refused, and one of that very size opens", async () => {
+  const { length } = bytesOf(MAKERS.Strava.make(40));
+  expect((await decompress(compressed, length)).length).toBe(length);
+  await expect(decompress(compressed, length - 1)).rejects.toThrow(RangeError);
+  const whole = await compress(new Uint8Array(1000));
+  expect((await decompress(whole, 1000)).length).toBe(1000);
+  await expect(decompress(whole, 999)).rejects.toThrow(RangeError);
+});
+
+test("a tiny file that holds gigabytes is stopped at the limit", async () => {
+  const gzip = async (bytes: Uint8Array<ArrayBuffer>[], format: CompressionFormat) =>
+    new Uint8Array(
+      await new Response(
+        new Blob(bytes).stream().pipeThrough(new CompressionStream(format)),
+      ).arrayBuffer(),
+    );
+  const rest = await gzip([new Uint8Array(3e8).fill(0x20)], "deflate-raw");
+  const bomb = await gzip([Uint8Array.of(1, 0, 0, 0, 0), rest], "gzip");
+  expect(bomb.length).toBeLessThan(10_000);
+  await expect(decompress(bomb, 1e6)).rejects.toThrow("larger");
+});

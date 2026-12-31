@@ -1,16 +1,17 @@
 import { finish, readFrom, writeTo } from "./bits";
-import { Column } from "./column";
-import { countOf, NONE, print, ROOM, wayOf } from "./ways";
+import { Column, Found, NONE } from "./column";
+import { print, ROOM } from "./ways";
 
 /** Stands for a number that left the text. */
 const HOLE = 0;
 /** Columns at most. The numbers of the other names stay in the text. */
 const MOST = 256;
-/** Numbers of a column that are looked at to find how they were printed. */
-const SOME = 200;
 /** Bytes that a number and what is told of a column may take. */
 const WIDEST = 14;
 const TOLD = 64;
+
+/** The largest block of memory. */
+const LARGEST = (1 << 30) - 16;
 
 let text: usize = 0;
 let end: usize = 0;
@@ -164,70 +165,35 @@ export function open(length: i32): usize {
   return text;
 }
 
-/** The numbers of a text, one after the other: where each one is, its column, and its count. */
-class Found {
-  // A number takes at least 5 letters, as in <a>1<.
-  private readonly room: i32 = <i32>(end - text) / 5 + 1;
-  readonly starts: StaticArray<usize> = new StaticArray(this.room);
-  readonly ends: StaticArray<usize> = new StaticArray(this.room);
-  readonly columns: StaticArray<Column> = new StaticArray(this.room);
-  readonly counts: StaticArray<i64> = new StaticArray(this.room);
-  size: i32 = 0;
-}
-
-/** Finds how the numbers of each column were printed, from some of them. */
-function findWays(found: Found): void {
-  for (let i = 0; i < known; i++) {
-    const column = columns[i]!;
-    if (!column.size) continue;
-    const every = (column.size + SOME - 1) / SOME;
-    const texts = new StaticArray<usize>(2 * ((column.size + every - 1) / every));
-    let place = 0;
-    for (let j = 0, met = 0; place < texts.length; j++) {
-      if (found.columns[j] != column || met++ % every) continue;
-      texts[place++] = found.starts[j];
-      texts[place++] = found.ends[j];
-    }
-    column.way = wayOf(texts);
-  }
-}
-
 /**
  * Takes the numbers out of the text, which has no hole yet. Those that could not be printed again
  * to the last digit stay in it.
  */
 export function split(): void {
-  const found = new Found();
+  const found: Found[] = [];
   for (let column = next(); column; column = next()) {
     const after = endOfNumber(at);
     if (!after) continue;
-    const i = found.size++;
-    found.starts[i] = at;
-    found.ends[i] = after;
-    found.columns[i] = column;
-    column.size++;
+    const number = new Found(at, after, column);
+    found.push(number);
+    column.numbers.push(number);
     at = after;
   }
-  findWays(found);
-  for (let i = 0; i < found.size; i++) {
-    const column = found.columns[i];
-    const count = countOf(found.starts[i], found.ends[i], column.way);
-    found.counts[i] = count != NONE && column.add(count) ? count : NONE;
-  }
+  for (let i = 0; i < known; i++) columns[i]!.prepare();
 
   made = heap.alloc(end - text);
-  numbers = heap.alloc(found.size * WIDEST + known * TOLD + 1);
+  numbers = heap.alloc(found.length * WIDEST + known * TOLD + 1);
   writeTo(numbers);
   let to = made;
   let done = text;
-  for (let i = 0; i < found.size; i++) {
-    if (found.counts[i] == NONE) continue;
-    code(found.columns[i], found.counts[i]);
-    const start = found.starts[i];
-    memory.copy(to, done, start - done);
-    to += start - done;
+  for (let i = 0; i < found.length; i++) {
+    const number = found[i];
+    if (number.count == NONE) continue;
+    code(number.column, number.count);
+    memory.copy(to, done, number.start - done);
+    to += number.start - done;
     store<u8>(to++, HOLE);
-    done = found.ends[i];
+    done = number.end;
   }
   memory.copy(to, done, end - done);
   size = <i32>(to + (end - done) - made);
@@ -241,22 +207,25 @@ export function openNumbers(length: i32): usize {
   return numbers;
 }
 
-/** Puts the numbers back in the holes of the text. */
-export function join(): void {
+/** Puts the numbers back in the holes of the text, which then has so many bytes at most. */
+export function join(most: f64): void {
   readFrom(numbers, numbersSize);
   let holes = 0;
   for (let place = text; place < end; place++) holes += i32(load<u8>(place) == HOLE);
-  made = heap.alloc(end - text + holes * ROOM);
+  const needed = <f64>(end - text) + <f64>holes * ROOM;
+  // No text is larger than one block. The last number needs all its room, even when it is short.
+  const room = <usize>min(needed, min(most + ROOM, <f64>LARGEST));
+  made = heap.alloc(room);
   let to = made;
   let done = text;
   for (let column = next(); column; column = next()) {
     if (load<u8>(at) != HOLE) continue;
+    if (to + (end - done) + ROOM > made + room) unreachable();
     memory.copy(to, done, at - done);
     to = print(code(column, 0), column.way, to + (at - done));
-    // Only damaged numbers cannot be printed.
-    if (!to) unreachable();
     done = ++at;
   }
   memory.copy(to, done, end - done);
   size = <i32>(to + (end - done) - made);
+  if (<f64>size > most) unreachable();
 }

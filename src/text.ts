@@ -8,7 +8,7 @@ interface Exports extends WebAssembly.Exports {
   open(length: number): number;
   openNumbers(length: number): number;
   split(): void;
-  join(): void;
+  join(most: number): void;
   made: WebAssembly.Global<"i32">;
   size: WebAssembly.Global<"i32">;
   numbers: WebAssembly.Global<"i32">;
@@ -47,15 +47,15 @@ export function split(text: Bytes): { rest: Bytes; numbers: Bytes } {
   };
 }
 
-/** Puts the numbers back in their holes. */
-export function join(rest: Bytes, numbers: Bytes): Bytes {
+/** Puts the numbers back in their holes, for a text of so many bytes at most. */
+export function join(rest: Bytes, numbers: Bytes, most = Infinity): Bytes {
   const { exports, put, take } = start();
   put(rest, exports.open(rest.length));
   put(numbers, exports.openNumbers(numbers.length));
   try {
-    exports.join();
+    exports.join(most);
   } catch (cause) {
-    throw new RangeError("These numbers are damaged.", { cause });
+    throw new RangeError("These numbers are damaged, or make too large a file.", { cause });
   }
   return take(exports.made, exports.size);
 }

@@ -1,7 +1,19 @@
 import { FARTHEST, Guess } from "./guess";
-import { isSane, NONE, Way } from "./ways";
+import { countOf, Way, wayOf } from "./ways";
 
-const HALF: i64 = 1 << 26;
+/** For a text that is not a number of its column. */
+export const NONE = i64.MIN_VALUE;
+
+/** A number of the text: where it is, its column, and the whole number that stands for it. */
+export class Found {
+  count: i64 = NONE;
+
+  constructor(
+    readonly start: usize,
+    readonly end: usize,
+    readonly column: Column,
+  ) {}
+}
 
 /** Writes what is told once, or reads it. */
 function tell(value: i64, usual: f64): i64 {
@@ -23,8 +35,7 @@ function greatestDivisor(a: i64, b: i64): i64 {
  */
 export class Column {
   way: Way = new Way();
-  /** How many numbers it has. */
-  size: i32 = 0;
+  readonly numbers: Found[] = [];
   private first: i64 = NONE;
   /** All the numbers are whole steps away from the first one. */
   private step: i64 = 0;
@@ -42,13 +53,18 @@ export class Column {
     readonly length: i32,
   ) {}
 
-  /** Counts with a number before any is written. Says whether it is close enough to be. */
-  add(count: i64): bool {
-    if (this.first == NONE) this.first = count;
-    const away = abs(count - this.first);
-    if (away > FARTHEST) return false;
-    this.step = greatestDivisor(this.step, away);
-    return true;
+  /** Finds how its numbers were printed, and what each one stands for. */
+  prepare(): void {
+    this.way = wayOf(this.numbers);
+    for (let i = 0; i < this.numbers.length; i++) {
+      const count = countOf(this.numbers[i], this.way);
+      if (count == NONE) continue;
+      if (this.first == NONE) this.first = count;
+      const away = abs(count - this.first);
+      if (away > FARTHEST) continue;
+      this.step = greatestDivisor(this.step, away);
+      this.numbers[i].count = count;
+    }
   }
 
   private start(): void {
@@ -57,13 +73,8 @@ export class Column {
     way.digits = <i32>tell(way.digits, 8);
     way.print = <i32>tell(way.print, 2);
     way.length = <i32>tell(way.length, 8);
-    if (!isSane(way)) unreachable();
     this.step = tell(max(1, this.step), 2);
-    // In two halves, as it may need all the 53 bits of a number.
-    const high = this.first >> 26;
-    const low = this.first - high * HALF;
-    this.first = tell(high, 1024) * HALF;
-    this.first += tell(low, <f64>HALF);
+    this.first = tell(this.first, <f64>(1 << 30));
     this.started = true;
   }
 

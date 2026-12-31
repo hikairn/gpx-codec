@@ -21,7 +21,7 @@ The numbers follow each other in the order of the text. The first time that a na
 
 Each next number is told by how many steps it moved from the one before.
 
-## One rule for all numbers
+## How a number is written
 
 1. **Guess.** A number is expected at the fading mean of the last ones, which moves by a quarter towards each new one.
 2. **Write the error.** 0, -1, 1, -2, 2 become 0, 1, 2, 3, 4. The first drawer has as many places as the fading mean of the errors, rounded up to a power of two. Each next drawer has as many places as all those before it together. One bit for each drawer that is passed, a zero, then the place in the drawer.

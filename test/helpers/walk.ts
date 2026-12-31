@@ -16,22 +16,25 @@ export function walk(size: number, seed = 1): Point[] {
   });
 }
 
-/** Whether points are those of a track, right within what was asked. */
-export function areClose(points: Point[], track: Point[], place = 6, height = 1) {
-  const [far, high] = [0.5 * 10 ** -place, 0.5 * 10 ** -height];
+/** Meters in a degree at the equator and at the poles, where it is longest. */
+const [ALONG, ACROSS] = [111_320, 111_694];
+
+/** Whether points are those of a track, within some errors in meters and half a second. */
+export function areClose(points: Point[], track: Point[], place = 0.5, height = 0.25) {
+  // Doubles are not exact, the less so when they are large.
   const isNear = (a: number | undefined, b: number | undefined, most: number) =>
-    a === undefined || b === undefined
-      ? a === b
-      : // Doubles are not exact, the less so when they are large.
-        Math.abs(a - b) <= most + Math.abs(b) * 2 ** -50;
+    a === undefined || b === undefined ? a === b : Math.abs(a - b) <= most + Math.abs(b) * 2 ** -50;
   return (
     points.length === track.length &&
-    points.every(
-      ({ lat, lon, ele, time }, i) =>
-        isNear(lat, track[i].lat, far) &&
-        isNear(lon, track[i].lon, far) &&
-        isNear(ele, track[i].ele, high) &&
-        isNear(time, track[i].time, 500),
-    )
+    points.every(({ lat, lon, ele, time }, i) => {
+      const point = track[i];
+      const north = (lat - point.lat) * ACROSS;
+      const east = (lon - point.lon) * ALONG * Math.cos((lat * Math.PI) / 180);
+      return (
+        north * north + east * east <= place * place &&
+        isNear(ele, point.ele, height) &&
+        isNear(time, point.time, 500)
+      );
+    })
   );
 }

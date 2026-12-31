@@ -10,10 +10,9 @@
 
 ---
 
-A walk of 4,000 points takes about 8.5 KB, with the place, the height and the time of each point.
-Places are right within 8 cm, heights within 5 cm, and times to the second. As a GPX file, the same
-walk takes 421 KB, and 53 KB with gzip. These are the sizes of a simulated walk of five and a half
-hours.
+A point takes about 2 bytes, with its place, its height and its time. Places are right within 50 cm,
+heights within 25 cm, and times to the second, which is finer than a GPS. A simulated walk of 4,000
+points, or five and a half hours, takes 5.2 KB. As a GPX file, it takes 421 KB, and 53 KB with gzip.
 
 It is made for a database or a phone, where room is scarce. It has no dependency, and takes a few
 milliseconds.
@@ -44,11 +43,13 @@ const points = decode(bytes);
 ```
 
 The height and the time can be missing, for all the points or for some. To choose how fine it is,
-give the decimals to keep, which are 6 for places and 1 for heights:
+give the largest errors that you accept, in meters:
 
 ```ts
-encode(points, { place: 5, height: 0 }); // within 80 cm, and 50 cm of height
+encode(points, { place: 2, height: 1 });
 ```
+
+They can go from a millimeter to a kilometer. The bytes hold them, so `decode` needs nothing else.
 
 It takes points and leaves the rest of a GPX file aside, such as its name or the heart rate.
 
@@ -58,7 +59,7 @@ It takes points and leaves the rest of a GPX file aside, such as its name or the
 degrees, a missing longitude or a track without points.
 
 `decode` also refuses bytes that were damaged or cut, as they end with a checksum. A small file made
-on purpose cannot fill the memory, because a point takes 2 bits at least: a file never gives more
+on purpose cannot make a huge track, because a point takes 2 bits at least: a file never gives more
 than 4 points for each of its bytes.
 
 ## How it works

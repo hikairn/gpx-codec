@@ -2,19 +2,19 @@ import { expect, test } from "vitest";
 import { decode, encode, type Point } from "../src/index.ts";
 import { areClose, walk } from "./helpers/walk.ts";
 
-test("a walk comes back within 8 cm, 5 cm of height and half a second, and is small", () => {
+test("a walk comes back within 50 cm, 25 cm of height and half a second, and is small", () => {
   const track = walk(4000);
   const bytes = encode(track);
   expect(areClose(decode(bytes), track)).toBe(true);
-  expect(bytes.length).toBeLessThan(9000);
+  expect(bytes.length).toBeLessThan(5500);
 });
 
 test.each([
-  [5, 0, 4600],
-  [7, 2, 14_000],
-  [0, 0, 3300],
-  [9, 9, 40_000],
-])("with %i decimals for places and %i for heights", (place, height, most) => {
+  [0.001, 0.001, 20_000],
+  [0.1, 0.05, 8500],
+  [2, 1, 4200],
+  [1000, 1000, 3000],
+])("within %d m, and %d m of height", (place, height, most) => {
   const track = walk(4000);
   const bytes = encode(track, { place, height });
   expect(areClose(decode(bytes), track, place, height)).toBe(true);
@@ -22,8 +22,10 @@ test.each([
 });
 
 test("what comes back gives the same bytes again, so nothing drifts", () => {
-  const bytes = encode(walk(500));
-  expect(encode(decode(bytes))).toEqual(bytes);
+  for (const errors of [{}, { place: 0.333, height: 0.007 }, { place: 77.7, height: 9 }]) {
+    const bytes = encode(walk(500), errors);
+    expect(encode(decode(bytes), errors)).toEqual(bytes);
+  }
 });
 
 const place = { lat: 46.4, lon: 8.05 };
@@ -50,6 +52,20 @@ test.each<[string, Point[]]>([
 
 test("heights in steps take less room than others", () => {
   const steps = (size: number) =>
-    encode(walk(2000).map((point) => ({ ...point, ele: Math.round(point.ele! / size) * size })));
+    encode(
+      walk(2000).map((point) => ({ ...point, ele: Math.round(point.ele! / size) * size })),
+      { height: 0.05 },
+    );
   expect(steps(0.5).length).toBeLessThan(steps(0.1).length - 200);
+});
+
+test("the poles and the 180th meridian stay in reach for any error", () => {
+  const edges = [
+    { lat: 90, lon: 180 },
+    { lat: -90, lon: -180 },
+  ];
+  for (let place = 0.001; place <= 1000; place *= 1.37) {
+    const points = decode(encode(edges, { place }));
+    expect(points.every(({ lat, lon }) => Math.abs(lat) <= 90 && Math.abs(lon) <= 180)).toBe(true);
+  }
 });

@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
+import { Bits } from "../src/bits.ts";
 import { checksumOf } from "../src/checksum.ts";
+import { tell } from "../src/column.ts";
 import { decode, encode, type Point } from "../src/index.ts";
 import { randomOf } from "./helpers/random.ts";
 import { walk } from "./helpers/walk.ts";
@@ -22,9 +24,21 @@ test.each<[string, unknown[]]>([
   expect(() => encode(track as Point[])).toThrow(RangeError);
 });
 
-test.each([-1, 10, 1.5, NaN])("%d decimals are refused", (decimals) => {
-  expect(() => encode([place], { place: decimals })).toThrow(RangeError);
-  expect(() => encode([place], { height: decimals })).toThrow(RangeError);
+test.each([
+  ["bytes", encode([place])],
+  ["numbers", Float64Array.of(46.4, 8.05)],
+  ["nothing", null],
+  ["letters", "46.4, 8.05"],
+  ["a point alone", place],
+  ["a list with a missing point", [place, null]],
+  ["a list with holes", Array.from({ length: 3 }).fill(place, 1)],
+])("%s cannot be written", (_, points) => {
+  expect(() => encode(points as Point[])).toThrow(RangeError);
+});
+
+test.each([0, -1, 0.0009, 1001, NaN, Infinity])("an error of %d m is refused", (error) => {
+  expect(() => encode([place], { place: error })).toThrow(RangeError);
+  expect(() => encode([place], { height: error })).toThrow(RangeError);
 });
 
 const bytes = encode(walk(60));
@@ -47,7 +61,7 @@ test("a track that was cut, or has something after it, is refused", () => {
 function forge(content: Uint8Array) {
   const forged = new Uint8Array(content.length + 4);
   forged.set(content);
-  new DataView(forged.buffer).setUint32(content.length, checksumOf(content));
+  new DataView(forged.buffer).setUint32(content.length, checksumOf(content), true);
   return forged;
 }
 
@@ -83,6 +97,57 @@ test("bytes made on purpose are refused, or give a few points that can be right"
     expect(points.length).toBeLessThanOrEqual(4 * content.length);
     expect(() => encode(points)).not.toThrow();
   }
+});
+
+test("any damage within four bytes is refused, next to the checksum too", () => {
+  const { below } = randomOf(4);
+  for (let i = 0; i < 100_000; i++) {
+    const damaged = bytes.slice();
+    const at = i % 2 ? below(bytes.length - 3) : bytes.length - 4 - below(4);
+    for (let j = 0; j < 4; j++) damaged[at + j] = below(256);
+    if (damaged.every((byte, j) => byte === bytes[j])) continue;
+    expect(() => decode(damaged)).toThrow(RangeError);
+  }
+});
+
+test("bytes that are a part of a larger buffer are read from their place", () => {
+  const larger = new Uint8Array(bytes.length + 20).fill(7);
+  larger.set(bytes, 9);
+  expect(decode(larger.subarray(9, 9 + bytes.length))).toEqual(decode(bytes));
+});
+
+test("something after the points is refused, even with the right checksum", () => {
+  const content = bytes.slice(0, -4);
+  expect(decode(forge(content))).toEqual(decode(bytes));
+  expect(() => decode(forge(Uint8Array.of(...content, 0)))).toThrow(RangeError);
+});
+
+/** The start of a track made on purpose: how many points, then the errors in millimeters. */
+function start(size: number, far = 500, high = 250) {
+  const bits = new Bits();
+  tell(bits, size, 1024);
+  tell(bits, far, 500);
+  tell(bits, high, 250);
+  return Uint8Array.of(1, ...bits.end(), 0, 0, 0, 0);
+}
+
+test("more points than the bytes can hold are refused before any work", () => {
+  expect(() => decode(forge(start(1e9)))).toThrow("1000000000 points");
+  expect(() => decode(forge(start(0)))).toThrow("0 points");
+});
+
+test("errors that cannot be are refused when they are read", () => {
+  expect(() => decode(forge(start(1, 0)))).toThrow("an error of 0 mm");
+  expect(() => decode(forge(start(1, 500, -5)))).toThrow("an error of -5 mm");
+  expect(() => decode(forge(start(1, 1e7)))).toThrow("an error of 10000000 mm");
+});
+
+test("a number that never ends is refused at once", () => {
+  const endless = [
+    ...Array.from({ length: 200 }, () => 255),
+    ...Array.from({ length: 200 }, () => 0),
+  ];
+  expect(() => decode(forge(Uint8Array.of(1, ...endless)))).toThrow("damaged");
 });
 
 test("a small file never makes a large track", () => {

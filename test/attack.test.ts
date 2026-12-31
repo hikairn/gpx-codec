@@ -15,7 +15,8 @@ test("no track can be made that does not come back", () => {
   let tracks = 0;
   for (let seed = SEED * 1e6; Date.now() < end; seed++, tracks++) {
     const { next, below, pick } = randomOf(seed);
-    const [decimals, height, jumps] = [below(10), below(10), pick([0, 0.01, 0.5, 1])];
+    const errorOf = () => Math.ceil(10 ** (next() * 6)) / 1000;
+    const [place, height, jumps] = [errorOf(), errorOf(), pick([0, 0.01, 0.5, 1])];
     const [reach, gaps] = [10 ** -below(8), pick([0, 0, 0.1, 0.9])];
     let [lat, lon, ele, time] = [0, 0, 0, 0];
     const track = Array.from({ length: 1 + below(200) }, () => {
@@ -30,8 +31,8 @@ test("no track can be made that does not come back", () => {
       if (next() >= gaps) point.time = time;
       return point;
     });
-    const points = decode(encode(track, { place: decimals, height }));
-    if (!areClose(points, track, decimals, height)) expect.fail(`Track of seed ${seed}`);
+    const points = decode(encode(track, { place, height }));
+    if (!areClose(points, track, place, height)) expect.fail(`Track of seed ${seed}`);
   }
   expect(tracks).toBeGreaterThan(100);
 });

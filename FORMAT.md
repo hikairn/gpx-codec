@@ -23,8 +23,8 @@ stays in the text.
 
 The numbers follow each other in the order of the text. The first time that a name is met, the
 column is told: what its numbers stand for, their digits, how they are printed, the digits that are
-printed, the step between them, and the first number in two halves of 26 bits. See `src/ways.ts` for
-the ways to print.
+printed, the step between them, and the first number in two halves of 26 bits. See
+`assembly/ways.ts` for the ways to print.
 
 Each next number is told by how many steps it moved from the one before.
 

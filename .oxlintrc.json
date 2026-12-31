@@ -8,5 +8,6 @@
     // Up to 100 decimals since 2018.
     "oxc/number-arg-out-of-range": "off"
   },
-  "ignorePatterns": ["dist"]
+  // AssemblyScript is not quite TypeScript.
+  "ignorePatterns": ["dist", "assembly"]
 }

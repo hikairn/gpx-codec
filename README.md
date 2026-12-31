@@ -53,10 +53,15 @@ expected at the mean of the last ones, and only the error is written, with about
 last errors needed. The text that is left repeats itself at each point, so gzip makes it almost
 disappear. [FORMAT.md](FORMAT.md) describes each byte.
 
+A number only leaves the text when the codec can print it again to the last digit, and stays there
+otherwise. The same WebAssembly code writes and reads the numbers, so a file made on one device
+opens the same on any other. The browser itself does the work of gzip.
+
 ## Work on it
 
 ```sh
 npm install
+npm run compile   # after a change in assembly/, which is in AssemblyScript
 npm test
 npm run try -- your/files/*.gpx   # sizes, and checks that they come back
 ```

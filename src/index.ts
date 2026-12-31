@@ -1,6 +1,4 @@
-import { HOLE, join, split } from "./text.ts";
-
-type Bytes = Uint8Array<ArrayBuffer>;
+import { type Bytes, HOLE, join, split } from "./text.ts";
 
 /**
  * First byte of what gzip holds: the file as it is, or its numbers in columns and the text without
@@ -16,18 +14,9 @@ const through = async (
 ): Promise<Bytes> =>
   new Uint8Array(await new Response(bytes.stream().pipeThrough(stream)).arrayBuffer());
 
-/** One character for each byte, so that nothing is lost whatever the encoding. */
-const textOf = (bytes: Bytes) => new TextDecoder("utf-16le").decode(Uint16Array.from(bytes));
-function bytesOf(text: string): Bytes {
-  const bytes = new Uint8Array(text.length);
-  for (let i = 0; i < bytes.length; i++) bytes[i] = text.charCodeAt(i);
-  return bytes;
-}
-
 async function contentOf(file: Bytes): Promise<Blob> {
-  const text = textOf(file);
-  if (text.includes(HOLE)) return new Blob([Uint8Array.of(WHOLE), file]);
-  const { rest, numbers } = split(text);
+  if (file.includes(HOLE)) return new Blob([Uint8Array.of(WHOLE), file]);
+  const { rest, numbers } = split(file);
   const head = new DataView(new ArrayBuffer(HEAD));
   head.setUint8(0, COLUMNS);
   head.setUint32(1, numbers.length);
@@ -36,7 +25,7 @@ async function contentOf(file: Bytes): Promise<Blob> {
   return new Blob([
     head,
     numbers,
-    await through(new Blob([bytesOf(rest)]), new CompressionStream("deflate-raw")),
+    await through(new Blob([rest]), new CompressionStream("deflate-raw")),
   ]);
 }
 
@@ -58,5 +47,5 @@ export async function decompress(compressed: Bytes): Promise<Bytes> {
     new Blob([content.subarray(end)]),
     new DecompressionStream("deflate-raw"),
   );
-  return bytesOf(join(textOf(rest), content.subarray(HEAD, end)));
+  return join(rest, content.subarray(HEAD, end));
 }

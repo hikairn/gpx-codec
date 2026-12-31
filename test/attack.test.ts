@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { HOLE, join, split } from "../src/text.ts";
+import { countBack, latinOf } from "./helpers/bytes.ts";
 import { point } from "./helpers/makers.ts";
 import { randomOf } from "./helpers/random.ts";
 
@@ -131,9 +131,9 @@ test("no file can be made that does not come back", () => {
         letters[random.below(letters.length)] = random.pick(BETWEEN);
       text = letters.join("");
     }
-    const { rest, numbers } = split(text);
-    if (join(rest, numbers) !== text) expect.fail(`The file of seed ${seed} does not come back.`);
-    inHoles += rest.split(HOLE).length - 1;
+    const count = countBack(latinOf(text));
+    if (count === null) expect.fail(`The file of seed ${seed} does not come back.`);
+    inHoles += count;
   }
   console.log(`${files} files with ${inHoles} numbers came back.`);
   // Files whose numbers all stay in the text would prove nothing.

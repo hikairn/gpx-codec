@@ -1,7 +1,7 @@
 {
   "name": "gpx-codec",
   "version": "1.0.0",
-  "description": "Makes the points of a GPX track very small, to store them.",
+  "description": "Makes the points of a GPX track, or any rows of numbers, very small to store.",
   "license": "MIT",
   "repository": "github:hikairn/gpx-codec",
   "files": [

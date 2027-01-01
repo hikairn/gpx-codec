@@ -10,9 +10,12 @@
 
 ---
 
-A point takes about 2 bytes, with its place, its height and its time. Places are right within 50 cm,
-heights within 25 cm, and times to the second, which is finer than a GPS. A simulated walk of 4,000
-points, or five and a half hours, takes 5.2 KB. As a GPX file, it takes 421 KB, and 53 KB with gzip.
+It writes rows of numbers that change little from one to the next, such as the points of a walk. You
+tell it which numbers a row has, and how far each one can be from what it was.
+
+A point then takes about 2 bytes, with its place within 50 cm, its height within 25 cm and its time
+to the second, which is finer than a GPS. A simulated walk of 4,000 points, or five and a half
+hours, takes 5.2 KB. As a GPX file, it takes 421 KB, and 53 KB with gzip.
 
 It is made for a database or a phone, where room is scarce. It has no dependency, and takes a few
 milliseconds.
@@ -35,43 +38,54 @@ npm install https://github.com/hikairn/gpx-codec/releases/download/v1.0.0/gpx-co
 ```ts
 import { decode, encode } from "gpx-codec";
 
-const bytes = encode([
+const WALK = {
+  lat: { error: 3e-6, least: -90, most: 90 },
+  lon: { error: 3e-6, least: -180, most: 180 },
+  ele: { error: 0.25, least: -1000, most: 10_000, optional: true },
+  time: { error: 500, least: 0, most: 8.64e15, optional: true },
+} as const;
+
+const bytes = encode(
   [
-    { lat: 46.3962, lon: 8.0494, ele: 1900.4, time: Date.UTC(2026, 6, 14, 6) },
-    { lat: 46.39625, lon: 8.04945, ele: 1901, time: Date.UTC(2026, 6, 14, 6, 0, 4) },
+    [
+      { lat: 46.3962, lon: 8.0494, ele: 1900.4, time: Date.UTC(2026, 6, 14, 6) },
+      { lat: 46.39625, lon: 8.04945, ele: 1901, time: Date.UTC(2026, 6, 14, 6, 0, 4) },
+    ],
   ],
-]);
-const track = decode(bytes);
+  WALK,
+);
+const track = decode(bytes, WALK);
 ```
 
 A track is a list of parts, as in a GPX file: a pause or a lost signal ends one and starts the next.
-Each point has a place, and can have a height, a time, the accuracy of the GPS in meters and a heart
-rate. What some points do not have can be left out.
 
-To choose how fine it is, give the largest errors that you accept, in meters:
+Each field has the largest error that you accept, in its own unit, and its limits. Here, a place is
+in degrees, and 3 millionths of a degree are about 30 cm. Some rows can be without an `optional`
+field, and one field at least must be in all of them.
 
-```ts
-encode(track, { place: 2, height: 1 });
-```
+The fields will change one day, and the bytes that you have will still open if you follow two rules:
 
-They can go from a millimeter to a kilometer. The bytes hold them, so `decode` needs nothing else.
+- Add new fields at the end, as `optional`. They are missing from the rows written before.
+- Never remove a field, nor change the order.
+
+The errors can change at any time, as the bytes hold those that they were written with.
 
 It leaves the rest of a GPX file aside, such as its name.
 
 ## What it refuses
 
-`encode` and `decode` throw a `RangeError` when something cannot be right, such as a latitude of 95
-degrees, a missing longitude or a part without points.
+`encode` and `decode` throw a `RangeError` when something cannot be right: a value out of its
+limits, a missing one that is not optional, or a part without rows.
 
 `decode` also refuses bytes that were damaged or cut, as they end with a checksum. A small file made
-on purpose cannot make a huge track, because a point takes 2 bits at least: a file never gives more
-than 4 points for each of its bytes.
+on purpose cannot make a huge track: each value that a row needs takes a bit at least, so a file
+never gives more than 8 rows for each of its bytes, and 4 with two such values.
 
 ## How it works
 
-Each value becomes a whole number, and each number is expected to move like the last ones did. Only
-the error is written, with about as many bits as the last errors needed. This is a variant of
-adaptive exponential-Golomb coding, and [FORMAT.md](FORMAT.md) describes each bit.
+Each value becomes a whole number, and each number is expected to move like the last ones of its
+field did. Only the error is written, with about as many bits as the last errors needed. This is a
+variant of adaptive exponential-Golomb coding, and [FORMAT.md](FORMAT.md) describes each bit.
 
 ## Work on it
 

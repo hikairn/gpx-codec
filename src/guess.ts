@@ -31,7 +31,7 @@ export class Guess {
     while (bits.bit(rank >= from + size)) {
       from += size;
       size = from;
-      if (size > WIDEST) throw new RangeError("These points are damaged.");
+      if (size > WIDEST) throw new RangeError("These rows are damaged.");
     }
     // Then the place in the drawer, by halves.
     let place = 0;

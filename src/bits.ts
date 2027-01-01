@@ -19,7 +19,7 @@ export class Bits {
   bit(value: boolean): boolean {
     if (this.from) {
       if (!this.count) {
-        if (this.at === this.from.length) throw new RangeError("These points are damaged.");
+        if (this.at === this.from.length) throw new RangeError("These rows are damaged.");
         this.held = this.from[this.at++];
         this.count = 8;
       }

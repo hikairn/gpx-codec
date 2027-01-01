@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { decode, encode, type Point } from "../src/index.ts";
+import { decode, encode } from "../src/index.ts";
 import { randomOf } from "./helpers/random.ts";
-import { areClose } from "./helpers/walk.ts";
+import { areClose, gps, type Point } from "./helpers/walk.ts";
 
 /**
  * How long to try, in seconds, and which tracks to start with. Checks before a release try for
@@ -30,12 +30,11 @@ test("no track can be made that does not come back", () => {
       if (next() >= gaps) point.ele = ele;
       if (next() >= gaps) point.time = time;
       if (next() >= gaps) point.accuracy = next() * 1e6 * reach;
-      if (next() >= gaps) point.heart = 60 + below(120);
       return point;
     });
     const track: Point[][] = [];
     while (points.length) track.push(points.splice(0, 1 + below(150)));
-    if (!areClose(decode(encode(track, { place, height })), track, place, height))
+    if (!areClose(decode(encode(track, gps(place, height)), gps()), track, place, height))
       expect.fail(`Track of seed ${seed}`);
   }
   expect(tracks).toBeGreaterThan(100);

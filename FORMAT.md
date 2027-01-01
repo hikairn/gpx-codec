@@ -1,30 +1,27 @@
 # Format, version 1
 
-| Bytes    | What                                                             |
-| -------- | ---------------------------------------------------------------- |
-| 1        | Version, 1                                                       |
-| the rest | The points, as bits, the most significant bit of each byte first |
-| 4        | CRC-32 of all the bytes before, the least significant byte first |
+| Bytes            | What                                                              |
+| ---------------- | ----------------------------------------------------------------- |
+| 1                | Version, 1                                                        |
+| 1                | Number of fields                                                  |
+| 4 for each field | Its unit, as a float of 32 bits, the least significant byte first |
+| the rest         | The rows, as bits, the most significant bit of each byte first    |
+| 4                | CRC-32 of all the bytes before, the least significant byte first  |
+
+The names of the fields, their limits and those that are optional are not in the file. The reader
+gives them, in the same order. It can have more of them than the file, whose rows are then without
+the last ones.
 
 The bits end with zeros up to a whole byte.
 
-All the calculations are those of doubles, in the order that is given here.
+All the calculations are those of doubles, in the order that is given here, but for the units.
 
 ## Whole numbers
 
-The largest errors are whole numbers of millimeters. Each value is multiplied by the first number,
-then divided by the second one, and rounded to the closest whole number, up when two are as close.
-Reading does the opposite, and brings what is beyond the limit back to it. A single limit goes both
-ways from 0.
-
-| Value              | Times      | Divided by               | Limits         |
-| ------------------ | ---------- | ------------------------ | -------------- |
-| latitude, degrees  | 79,000,000 | the error of the places  | 90             |
-| longitude, degrees | 79,000,000 | the error of the places  | 180            |
-| height, meters     | 500        | the error of the heights | 1,000,000      |
-| time, milliseconds | 1          | 1000                     | 8.64 × 10^15   |
-| accuracy, meters   | 1          | 1                        | 0 to 1,000,000 |
-| heart rate         | 1          | 1                        | 0 to 300       |
+The unit of a field is twice its largest error, or the closest smaller float. Each value is divided
+by it, and rounded to the closest whole number, up when two are as close. Reading multiplies by the
+unit, and brings what is beyond a limit back to it. The whole numbers of the limits are between
+-2^51 and 2^51.
 
 ## How a number is written
 
@@ -47,16 +44,14 @@ brackets.
 
 ## What is written
 
-1. The number of parts (1), then the number of points of each part (1024).
-2. The largest error of the places (500), then that of the heights (250).
-3. For each value, in the order of the table above: 0 when no point has it, 1 when all do and 2 when
-   some do (1), then the step (1), which is 1 when no point has it. All the numbers of the column
-   are whole steps away from the first one.
-4. For each point, its values in the same order, without those that no point has. When only some
-   points have a value, a one comes before it, and a zero stands for a missing one.
+1. The number of parts (1), then the number of rows of each part (1024).
+2. For each field: 0 when no row has it, 1 when all do and 2 when some do (1), then the step (1),
+   which is 1 when no row has it. All the numbers of the field are whole steps away from the first
+   one.
+3. For each row, its values in the same order, without the fields that no row has. When only some
+   rows have a value, a one comes before it, and a zero stands for a missing one.
 
-The parts follow each other without a mark, and the columns go on from one to the next.
+The parts follow each other without a mark, and the fields go on from one to the next.
 
-The first number of a column is told once (2^26). The next ones are told by how many steps they
-moved from the one before. Each column has one guess for these moves, whose usual error is 1 at
-first.
+The first number of a field is told once (2^26). The next ones are told by how many steps they moved
+from the one before. Each field has one guess for these moves, whose usual error is 1 at first.

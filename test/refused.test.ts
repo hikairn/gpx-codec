@@ -2,9 +2,12 @@ import { expect, test } from "vitest";
 import { Bits } from "../src/bits.ts";
 import { checksumOf } from "../src/checksum.ts";
 import { tell } from "../src/column.ts";
-import { decode, encode, type Point } from "../src/index.ts";
+import { decode as read, encode as write } from "../src/index.ts";
 import { randomOf } from "./helpers/random.ts";
-import { walk } from "./helpers/walk.ts";
+import { GPS, type Point, walk } from "./helpers/walk.ts";
+
+const encode = (track: Point[][]) => write(track, GPS);
+const decode = (bytes: Uint8Array) => read(bytes, GPS);
 
 const place = { lat: 46.4, lon: 8.05 };
 test.each<[string, unknown[]]>([
@@ -20,7 +23,6 @@ test.each<[string, unknown[]]>([
   ["a height that is not a number", [{ ...place, ele: NaN }]],
   ["a height that no one reaches", [{ ...place, ele: 1e7 }]],
   ["an accuracy under 0", [{ ...place, accuracy: -1 }]],
-  ["a heart that beats too fast", [{ ...place, heart: 301 }]],
   ["a time out of any calendar", [{ ...place, time: 9e15 }]],
 ])("%s is not written", (_, track) => {
   expect(() => encode([track as Point[]])).toThrow(RangeError);
@@ -41,12 +43,20 @@ test.each([
   expect(() => encode(points as Point[][])).toThrow(RangeError);
 });
 
-test.each([0, -1, 0.0009, 1001, NaN, Infinity])("an error of %d m is refused", (error) => {
-  expect(() => encode([[place]], { place: error })).toThrow(RangeError);
-  expect(() => encode([[place]], { height: error })).toThrow(RangeError);
+test.each([0, -1, 1e-60, NaN, Infinity])("an error of %d is refused", (error) => {
+  const fields = { ...GPS, ele: { ...GPS.ele, error } };
+  expect(() => write([[place]], fields)).toThrow(RangeError);
+});
+
+test("fields that no row needs are refused, as nothing would bound how many there are", () => {
+  const { ele } = GPS;
+  expect(() => write([[{}]], { ele })).toThrow("0 needed fields");
+  expect(() => write([[{}]], {})).toThrow(RangeError);
 });
 
 const bytes = encode([walk(60)]);
+/** Bytes before the points: the version, the number of fields and their units. */
+const HEAD = 2 + 4 * Object.keys(GPS).length;
 
 test("a track with one wrong bit is refused, whichever it is", () => {
   for (let i = 0; i < bytes.length * 8; i++) {
@@ -73,7 +83,7 @@ function forge(content: Uint8Array) {
 test("a newer version is refused", () => {
   const newer = bytes.slice(0, -4);
   newer[0] = 2;
-  expect(() => decode(forge(newer))).toThrow("newer version");
+  expect(() => decode(forge(newer))).toThrow("newer");
 });
 
 test("bytes made on purpose are refused, or give a few points that can be right", () => {
@@ -86,10 +96,10 @@ test("bytes made on purpose are refused, or give a few points that can be right"
       for (let j = 0; j <= below(4); j++) content[1 + below(content.length - 1)] = below(256);
     } else {
       const usual = below(256);
-      content = Uint8Array.from({ length: 2 + below(300) }, () =>
+      content = Uint8Array.from({ length: HEAD + below(300) }, () =>
         next() < 0.5 ? usual : below(256),
       );
-      content[0] = 1;
+      content.set(bytes.slice(0, HEAD).subarray(0, content.length));
     }
     let track: Point[][];
     try {
@@ -127,25 +137,23 @@ test("something after the points is refused, even with the right checksum", () =
   expect(() => decode(forge(Uint8Array.of(...content, 0)))).toThrow(RangeError);
 });
 
-/** The start of a track made on purpose: how many points, then the errors in millimeters. */
-function start(size: number, far = 500, high = 250) {
+/** The start of a track made on purpose: its first bytes, then how many points it tells. */
+function start(size: number, unit = 2 * GPS.lat.error) {
   const bits = new Bits();
   tell(bits, 1, 1);
   tell(bits, size, 1024);
-  tell(bits, far, 500);
-  tell(bits, high, 250);
-  return Uint8Array.of(1, ...bits.end(), 0, 0, 0, 0);
+  const head = bytes.slice(0, HEAD);
+  new DataView(head.buffer).setFloat32(2, unit, true);
+  return Uint8Array.of(...head, ...bits.end(), 0, 0, 0, 0);
 }
 
 test("more points than the bytes can hold are refused before any work", () => {
-  expect(() => decode(forge(start(1e9)))).toThrow("1000000000 points");
+  expect(() => decode(forge(start(1e9)))).toThrow("1000000000 rows");
   expect(() => decode(forge(start(0)))).toThrow("a list of 0");
 });
 
-test("errors that cannot be are refused when they are read", () => {
-  expect(() => decode(forge(start(1, 0)))).toThrow("an error of 0 mm");
-  expect(() => decode(forge(start(1, 500, -5)))).toThrow("an error of -5 mm");
-  expect(() => decode(forge(start(1, 1e7)))).toThrow("an error of 10000000 mm");
+test.each([0, -1, 1e-30, NaN])("a unit of %d is refused when it is read", (unit) => {
+  expect(() => decode(forge(start(1, unit)))).toThrow("lat by");
 });
 
 test("a number that never ends is refused at once", () => {
@@ -153,13 +161,15 @@ test("a number that never ends is refused at once", () => {
     ...Array.from({ length: 200 }, () => 255),
     ...Array.from({ length: 200 }, () => 0),
   ];
-  expect(() => decode(forge(Uint8Array.of(1, ...endless)))).toThrow("damaged");
+  expect(() => decode(forge(Uint8Array.of(...bytes.slice(0, HEAD), ...endless)))).toThrow(
+    "damaged",
+  );
 });
 
 test("a small file never makes a large track", () => {
   for (const fill of [0, 0x55, 0xaa, 0xff]) {
     const content = new Uint8Array(100_000).fill(fill);
-    content.set(encode([[place]]).slice(0, 4));
+    content.set(encode([[place]]).slice(0, HEAD + 2));
     try {
       expect(decode(forge(content)).flat().length).toBeLessThanOrEqual(400_000);
     } catch (error) {
